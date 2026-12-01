@@ -49,17 +49,4 @@ struct segTree {
         st[i] = st[2 * i] + st[2 * i + 1];
     }
     void update(int l1, int r1, lazy t) { update(l1, r1, t, 1, 0, n - 1); }
-    template <class F>
-    int findLast(int l1, int r1, F &pred, int i, int l2, int r2) {
-        if (r2 < l1 || r1 < l2) return -1;
-        if (l1 <= l2 && r2 <= r1 && !pred(st[i])) return -1;
-        if (l2 == r2) return l2;
-        int m2 = (l2 + r2) / 2;
-        push(i, l2, m2, r2);
-        int res = findLast(l1, r1, pred, 2 * i + 1, m2 + 1, r2);
-        if (res == -1) res = findLast(l1, r1, pred, 2 * i, l2, m2);
-        return res;
-    }
-    template <class F>
-    int findLast(int l1, int r1, F pred) { return findLast(l1, r1, pred, 1, 0, n - 1); }
 };
