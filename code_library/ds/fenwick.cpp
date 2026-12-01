@@ -1,29 +1,49 @@
-struct FT {
-  int n; vector<ll> s;
-  FT(int n) : n(n + 1), s(n + 1) {}
-  void update(int pos, ll dif) {
-    for (; pos < n; pos += pos & -pos) s[pos] += dif;
-  }
-  ll query(int pos) {
-    ll res = 0;
-    for (; pos > 0; pos -= pos & -pos) res += s[pos];
-    return res;
-  }
-  ll query(int l, int r) { 
-    return query(r) - query(l - 1); 
-  }
-  void update(int l, int r, ll dif) {
-    update(l, dif);
-    if (r + 1 < n) update(r + 1, -dif);
-  }
-  int lower_bound(ll sum) {
-    if (sum <= 0) return 0;
-    int pos = 0;
-    for (int pw = 1 << 25; pw; pw >>= 1) {
-      if (pos + pw < n && s[pos+pw] < sum) {
-        pos |= pw, sum -= s[pos];
+struct BIT {
+   vector<int> bit;
+   int sz;
+
+   BIT(int n) {
+      sz = n;
+      bit.resize(sz + 10, 0);
+   }
+
+   void update(int pos, int v) {
+      pos++;
+      while (pos <= sz) {
+         bit[pos] += v;
+         pos += pos & (-pos);
       }
-    }
-    return pos + 1;
-  }
+   }
+
+   void update(int l, int r, int v) {
+      update(l, v);
+      if (r + 1 < sz) update(r + 1, -v);
+   }
+
+   int sum(int pos) {
+      pos++;
+      int s = 0;
+      while (pos > 0) {
+         s += bit[pos];
+         pos -= pos & (-pos);
+      }
+      return s;
+   }
+
+   int query(int l, int r) {
+      if (r < l) return 0;
+      return sum(r) - sum(l - 1);
+   }
+
+   int lower_bound(int k) {
+      if (k <= 0) return 0;
+      int pos = 0, msb = (31 - __builtin_clz(sz));
+      for (int pw = (1 << msb); pw; pw >>= 1) {
+         if (pos + pw <= sz && bit[pos + pw] < k) {
+            pos += pw;
+            k -= bit[pos];
+         }
+      }
+      return pos; 
+   }
 };
