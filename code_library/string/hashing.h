@@ -10,7 +10,7 @@ void pow_cal(){ // call it before main func
       P2[i]=(P2[i-1]*B2)%mod2;
    }
 }
- 
+
 class Hash{
 public:
    int n;  
@@ -26,13 +26,14 @@ public:
       }
    }
 
-   pair<int,int> geth(int l, int r){
+   array<int, 2> geth(int l, int r){
       int h1=(((H1[r]-H1[l-1]+mod1)%mod1)*P1[SZ-l])%mod1;
       int h2=(((H2[r]-H2[l-1]+mod2)%mod2)*P2[SZ-l])%mod2;
-      return make_pair(h1,h2);
+      array<int, 2> res = {h1, h2};
+      return res;
    }
 
-   pair<int,int> geth(){
+   array<int, 2> geth(){
       return geth(1,n);
    }
 };
