@@ -17,21 +17,10 @@ struct MO{
       Q.push_back({l,r,id});
    }
 
-   void add_left(int id,const vector<int>& a){
-      // update
-   }
-
-   void add_right(int id,const vector<int>& a){
-      // update
-   }
-
-   void rem_left(int id,const vector<int>& a){
-      // update
-   }
-
-   void rem_right(int id,const vector<int>& a){
-      // update
-   }
+   void add_left(int id,const vector<int>& a){}
+   void add_right(int id,const vector<int>& a){}
+   void rem_left(int id,const vector<int>& a){}
+   void rem_right(int id,const vector<int>& a){}
 
    void get_ans(const vector<int>& a){
       sort(Q.begin(),Q.end(),[&](auto& x, auto& y){
