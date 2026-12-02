@@ -22,7 +22,7 @@ struct FFT{
       int n = p.size(), j = 0;
 
       for (int i = 1; i < n - 1; i++){
-         for (int k = n >> 1; (j ^= k) < k; k >>= 1){}
+         for (int k= n >> 1; (j ^= k)< k; k >>= 1){}
          if (i < j) swap(p[i], p[j]);
       }
 
