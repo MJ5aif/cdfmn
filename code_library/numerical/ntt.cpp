@@ -1,40 +1,6 @@
-constexpr int fow(int a, int b, int mod){
-   int ans = 1;
-   while(b){
-      if(b & 1){
-         ans = (ans * a) % mod;
-      }
+constexpr int fow(int a, int b, int mod){ }
 
-      a = (a * a) % mod;
-      b >>= 1LL;
-   }
-
-   return ans;
-}
-
-constexpr int primitive_root(int p) {
-   int x = p - 1, f[32] = {}, c = 0;
-
-   for(int q = 2; q * q <= x; q++){
-      if(x % q == 0){
-         f[c++] = q;
-         while(x % q == 0) x /= q;
-      }
-   }
-   if(x > 1) f[c++] = x;
-
-   for(int g = 2;; g++){
-      bool ok = true;
-      for(int i = 0; i < c; i++){
-         if(fow(g, (p - 1) / f[i], p) == 1){
-            ok = false;
-            break;
-         }
-      }
-      if(ok) return g;
-   }
-}
-
+constexpr int primitive_root(int p) {}
 
 template<int MOD>
 struct NTT {
