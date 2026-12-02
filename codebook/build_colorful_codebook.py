@@ -145,7 +145,7 @@ EXACT_TOC = [
     },
     {
         "chapter": "Geometry",
-        "folder_candidates": ["geometry_shohag_bhai", "geometry"],
+        "folder_candidates": ["geo_2d"],
         "sections": [
             ("Full Template", ["shohag_bhai.cpp", "full_template.cpp", "geometry.cpp", "shohag.cpp", "kactl.cpp", "geo.cpp"]),
         ]
