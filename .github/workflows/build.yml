@@ -4,10 +4,15 @@ on:
   push:
     branches: [main]
     paths:
+      - '.github/workflows/build.yml'
       - 'code_library/**'
       - 'codebook/**'
       - '!codebook/codebook.pdf'
   workflow_dispatch:
+
+concurrency:
+  group: codebook-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
