@@ -1,21 +1,25 @@
 // Primitive root modulo p (p must be prime) g is primitive if g^(phi/p_i) != 1 for all prime factors p_i of phi 
-int PrimitiveRoot(int p){
-    vector<int>fact;
-    int phi=p-1,n=phi;
-    for(int i=2;i*i<=n;i++){
-        if(n%i==0){
-            fact.push_back(i);
-            while(n%i==0)n/=i;
-        }
-    }
-    if(n>1)fact.push_back(n);
-    for(int g=2;g<=p;g++){
-        bool ok=true;
-        for(int f:fact)
-            ok&=BigMod(g,phi/f,p)!=1;
-        if(ok)return g;
-    }
-    return -1;
+constexpr int primitive_root(int p) {
+   int x = p - 1, f[32] = {}, c = 0;
+
+   for(int q = 2; q * q <= x; q++){
+      if(x % q == 0){
+         f[c++] = q;
+         while(x % q == 0) x /= q;
+      }
+   }
+   if(x > 1) f[c++] = x;
+
+   for(int g = 2;; g++){
+      bool ok = true;
+      for(int i = 0; i < c; i++){
+         if(fow(g, (p - 1) / f[i], p) == 1){
+            ok = false;
+            break;
+         }
+      }
+      if(ok) return g;
+   }
 }
  
 // Solve x to power k ≡ a (mod n), n prime Prints all solutions using primitive root + BSGS 
