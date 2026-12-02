@@ -1,0 +1,26 @@
+\topic{Prefix XOR Basis}{xor}{ds/prefix_xor_basis.cpp}
+\review{amber}{Checked for bounded exact arithmetic}{Rank, membership, minimum/maximum XOR, subset multiplicities, and the sum of subset XOR values agreed with full enumeration of short ranges, including empty ranges and a bit-59 case.}
+\subsection*{What it does}
+A linear basis over bits represents every XOR of a subset of values. Each pivot retains an index, allowing the query to exclude values before $L$ from the current processed prefix. After inserting through $R$, its methods concern the inclusive range $[L,R]$.
+\subsection*{Complexity}
+Construction and each method cost \Oof{W}, $W=60$; a live basis uses \Oof{W} memory. For arbitrary $[L,R]$ queries, sort by $R$ and insert progressively, for \Oof{q\log q+(n+q)W}. Alternatively store a basis snapshot per prefix, but copying all vectors costs \Oof{nW} time and memory, with substantial allocation overhead.
+\subsection*{Declare and use}
+\begin{lstlisting}
+vector<int64_t> a = {1,3,5};
+PrefixXorBasis b;
+for (int i=0; i<3; ++i) b.add(a[i], i);
+int L=1, R=2, len=R-L+1; // range values: [3,5]
+int rank = b.size(L);                // 2
+bool can = b.possible(6,L);          // true: 3^5
+int64_t mx = b.maxxor(0,L);          // 6
+int64_t mn = b.minxor(7,L);          // 1: 7^(3^5)
+int64_t ways = b.cntxor(6,L,len);     // 1
+int64_t sum = b.sumOfAll(L,len);      // 14
+\end{lstlisting}
+\subsection*{Contest example and workflow}
+\worked{Subsets of $[3,5]$ have XORs $0,3,5,6$. Thus the maximum is $6$, the rank is $2$, there are $2^2=4$ distinct results, and their sum is $0+3+5+6=14$. The empty subset contributes XOR zero.}
+For offline queries, sort them by right endpoint. Before answering a query with endpoint $R$, insert exactly the not-yet-inserted elements up to $R$. A single final basis over the whole array cannot answer a smaller right endpoint simply by changing $L$.
+\subsection*{When to choose it}
+Maximum XOR of a subset in a subarray, testing if a target is representable, rank/distinct subset-XOR counts, or XOR-system queries indexed by a range. This is not a binary trie: it chooses an arbitrary subset, not one array element.
+\subsection*{Source-specific arithmetic limits}
+Inputs must be nonnegative and below $2^{60}$. If the range has length $k$ and rank $r$, each representable XOR occurs $2^{k-r}$ times among \emph{index subsets}; \texttt{cntxor} counts multiplicity, not just distinct outputs. For nonempty ranges, the sum formula is $(\text{bitwise OR of range})\,2^{k-1}$. Exact shifts and products can exceed signed 64-bit limits long before a large contest range. For modular answers, replace shifts/products with modular exponentiation/arithmetic; changing only the final variable is insufficient.

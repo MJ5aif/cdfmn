@@ -1,0 +1,31 @@
+\topic{Treap}{treap}{ds/treap.cpp}
+\review{rose}{Repair before use}{The key-based \texttt{meld} function calls undefined \texttt{split\_by\_key}, so the complete original file does not compile. The tested sequence specialization removes only that unused function.}
+\subsection*{What it does}
+The main operations implement an \emph{implicit treap}: in-order position is the key, while random priorities keep expected height small. It supports sequence insertions, deletions, splits, concatenations, lazy range additions, and sums.
+\subsection*{Complexity}
+Split, merge, insertion, deletion, position lookup, and a range operation built from a constant number of splits/merges take expected \Oof{\log n}, worst-case \Oof{n}. Appending $n$ elements this way takes expected \Oof{n\log n}; storage is \Oof{n}. Clearing all nodes takes \Oof{n}.
+\subsection*{Declare and use after removing unused meld}
+\begin{lstlisting}
+Node* root = nullptr;
+root = insert(root, 4);       // [4], default appends
+root = insert(root, 1);       // [4,1]
+root = insert(root, 7, 2);    // [4,7,1], position is 1-based
+int second = get(2, root);    // 7
+root = erase(root, 1);       // [7,1], 1-based
+clear(root);
+root = nullptr;
+\end{lstlisting}
+\subsection*{Contest workflow: isolate a range}
+For a 1-based inclusive range $[l,r]$, split off the first $r$ elements, then the first $l-1$ elements. \texttt{split(root,k)} means \emph{the first $k$ elements}, not an array index.
+\begin{lstlisting}
+auto [ab, c] = split(root, r);
+auto [a, b] = split(ab, l - 1);
+int range_sum = sum(b);
+apply(b, delta);             // add delta to this range
+root = merge(merge(a, b), c); // always restore all pieces
+\end{lstlisting}
+\worked{Sequence $[4,7,1]$, interval $[2,3]$: isolate $[7,1]$, whose sum is $8$. Add $2$ and merge back to get $[4,9,3]$.}
+\subsection*{When to choose it}
+Editable sequences, inserting/deleting at arbitrary positions, moving a contiguous block, and split/concatenate tasks. Reversal needs an additional lazy reversal flag; this snippet does not supply one.
+\subsection*{Source-specific review}
+\texttt{search} is valid only when the in-order values are sorted; it is not a general search in an arbitrary sequence. \texttt{meld} belongs to a key-based treap and cannot be repaired by substituting the position split. Calls to \texttt{get} require $1\le i\le n$. The stored values, sums, and lazy additions are \texttt{int}; promote all affected fields/functions if aggregate sums are large. Random sequence operations agreed with a vector after the stated compile repair, using small integers.

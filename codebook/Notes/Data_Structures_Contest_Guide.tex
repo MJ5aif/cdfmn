@@ -1,0 +1,258 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=19mm,top=20mm,bottom=21mm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmonofont{JetBrainsMonoNerdFontMono}[
+ Path=../fonts/JetBrainsMono/,Extension=.ttf,
+ UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic,
+ Scale=0.87,Ligatures=NoCommon,RawFeature=-calt]
+\usepackage[table]{xcolor}
+\definecolor{navy}{HTML}{16334B}
+\definecolor{teal}{HTML}{087F8C}
+\definecolor{green}{HTML}{17634A}
+\definecolor{amber}{HTML}{98620A}
+\definecolor{rose}{HTML}{AA3043}
+\definecolor{muted}{HTML}{526678}
+\definecolor{pale}{HTML}{F3F6FA}
+\usepackage{amsmath,amssymb,booktabs,longtable,tabularx,array}
+\usepackage{enumitem,listings,titlesec,fancyhdr,tikz,tocloft}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[unicode,colorlinks=true,linkcolor=navy,urlcolor=teal,bookmarksnumbered=true]{hyperref}
+\hypersetup{pdftitle={Data Structures: Contest Guide and Code Review},pdfauthor={code dont f4il me now},pdfsubject={Review of 24 data-structure snippets at b3b9d10}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1.035}
+\setlist[itemize]{leftmargin=1.3em,itemsep=2pt,topsep=3pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.5em,itemsep=2pt,topsep=3pt,parsep=0pt}
+\titleformat{\section}{\sffamily\Large\bfseries\color{navy}}{\thesection}{0.65em}{}
+\titleformat{\subsection}{\sffamily\normalsize\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{9pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\setlength{\cftbeforesecskip}{2pt}
+\setlength{\cftbeforetoctitleskip}{0pt}
+\setlength{\cftaftertoctitleskip}{12pt}
+\renewcommand{\cfttoctitlefont}{\sffamily\Large\bfseries\color{navy}}
+\renewcommand{\cftsecfont}{\sffamily\small}
+\renewcommand{\cftsecpagefont}{\sffamily\small\bfseries}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{muted}DATA STRUCTURES\quad /\quad CONTEST GUIDE}
+\fancyhead[R]{\sffamily\footnotesize\color{muted}SOURCE: b3b9d10}
+\fancyfoot[L]{\sffamily\scriptsize\color{muted}Checked examples, explicit contracts, practical choices}
+\fancyfoot[R]{\sffamily\small\color{navy}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0pt}
+\lstset{language=C++,basicstyle=\ttfamily\footnotesize,keywordstyle=\color{navy}\bfseries,
+ commentstyle=\color{green}\itshape,stringstyle=\color{rose},backgroundcolor=\color{pale},
+ frame=single,rulecolor=\color{navy!15},framesep=6pt,xleftmargin=6pt,xrightmargin=6pt,
+ keepspaces=true,columns=fullflexible,breaklines=true,breakatwhitespace=false,
+ showstringspaces=false,tabsize=2,aboveskip=6pt,belowskip=5pt,upquote=true}
+\newcommand{\topic}[3]{\clearpage\section{#1}\label{topic:#2}{\footnotesize\color{muted}Your source: \href{https://github.com/MJ5aif/cdfmn/blob/b3b9d10760c306b90e2f139b07d33750b0ec8faf/code_library/#3}{\texttt{\detokenize{#3}}}}\par}
+\newcommand{\review}[3]{\par\noindent\fcolorbox{#1!45}{#1!5}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule}\sffamily\small\textbf{\color{#1}#2}\quad #3\end{minipage}}\par}
+\newcommand{\worked}[1]{\par\noindent\fcolorbox{teal!25}{teal!4}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule}\small\textbf{\sffamily\color{teal}Teaching example.}\ #1\end{minipage}}\par}
+\newcommand{\Oof}[1]{\ensuremath{O\!\left(#1\right)}}
+\newcommand{\ready}{\textcolor{green}{\textbf{Checked}}}
+\newcommand{\bounded}{\textcolor{amber}{\textbf{Conditional}}}
+\newcommand{\repair}{\textcolor{rose}{\textbf{Repair}}}
+\newcommand{\skeleton}{\textcolor{muted}{\textbf{Complete first}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+ \fill[navy] (current page.north west) rectangle ($(current page.north east)+(0,-1.4cm)$);
+ \fill[teal] ($(current page.north west)+(0,-1.4cm)$) rectangle ($(current page.north east)+(0,-1.55cm)$);
+ \node[anchor=north west,text=white,font=\sffamily\small] at ($(current page.north west)+(1.9cm,-0.6cm)$) {code dont f4il me now\quad /\quad ICPC TEAM LIBRARY};
+\end{tikzpicture}
+\vspace*{1.5cm}
+{\sffamily\large\color{teal}A PRACTICAL COMPANION TO YOUR CODEBOOK}\par
+\vspace{0.5cm}
+{\sffamily\fontsize{35}{39}\selectfont\bfseries\color{navy}Data\ Structures}\par
+\vspace{0.15cm}
+{\sffamily\fontsize{22}{27}\selectfont\color{navy}Contest Guide\ \&\ Code Review}\par
+\vspace{0.8cm}
+{\large What each snippet does. How to declare it.\par
+How much it costs. When to choose it.\par
+What must be fixed before you trust it.}\par
+\vspace{0.9cm}
+\begin{tikzpicture}[x=1.3cm,y=0.95cm,every node/.style={font=\sffamily\small}]
+ \node[draw=teal,fill=teal!7,rounded corners=3pt,minimum width=3.2cm,minimum height=0.8cm] (a) at (1.5,0) {Your 24 DS topics};
+ \node[draw=navy!40,fill=pale,rounded corners=3pt,minimum width=3.2cm,minimum height=0.8cm] (b) at (5.6,0) {Review + oracle tests};
+ \node[draw=teal,fill=teal!7,rounded corners=3pt,minimum width=3.2cm,minimum height=0.8cm] (c) at (9.7,0) {Contest usage};
+ \draw[-{Latex[length=2mm]},thick,navy!60] (a)--(b);
+ \draw[-{Latex[length=2mm]},thick,navy!60] (b)--(c);
+\end{tikzpicture}
+\vspace{0.9cm}
+\review{teal}{24 topics \enspace\textbullet\enspace 34 targeted checks}{Original snippets and adapted teaching examples are identified separately. Passing tests is evidence, not a correctness proof.}
+\vfill
+{\sffamily\bfseries\color{navy}Reviewed source snapshot}\par
+\href{https://github.com/MJ5aif/cdfmn/tree/b3b9d10760c306b90e2f139b07d33750b0ec8faf}{\texttt{MJ5aif/cdfmn @ b3b9d10}}\par
+Data Structure chapter order preserved\par
+Prepared 3 December 2026\par
+\vspace{0.4cm}
+{\small\color{muted}This guide reviews the pinned snapshot. It does not silently certify later edits or rewrite your library files.}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+\tableofcontents
+\clearpage
+\section*{Start here}
+\addcontentsline{toc}{section}{Start here}
+This is a guide to \emph{your actual interfaces}, not a collection of generic replacement templates. The scope is the 24 active entries in \texttt{codebook/chapters/ds.tex} at commit \texttt{b3b9d10}. Each topic gives a purpose, complexity, declaration, worked teaching example, contest use cases, and source-specific review notes.
+
+\subsection*{How to read the verdicts}
+\begin{itemize}
+ \item \ready: targeted tests of the original implementation agreed with a simple oracle under the stated contract. This is not a proof or exhaustive testing.
+ \item \bounded: the idea works under important limits: indexing, integer width, coordinate range, or fixed table capacity.
+ \item \repair: a concrete compile failure or incorrect result was reproduced. The section identifies the repair before showing a usable example.
+ \item \skeleton: essential behavior is deliberately missing. Empty callbacks are not a finished algorithm; the guide supplies a concrete teaching specialization or clearly marked integration plan.
+\end{itemize}
+
+\subsection*{What was actually checked}
+The supplied \texttt{review\_checks.py} runs 34 deterministic checks against source loaded from the pinned Git revision, using GNU G++ 15.2 and C++17. It covers all 24 files. Tests include naive sums and counts, complete subset enumeration for small XOR ranges, old-version comparisons, a graph oracle for repaired LCT operations, and explicit compile-failure reproductions. Five expected compile failures are \emph{findings}, not passing implementations. Every adaptation is recorded in \texttt{review\_results.json}.
+
+Compile context supplies standard headers, \texttt{ll}, \texttt{vi}, \texttt{pb}, \texttt{all}, and the GNU PBDS alias. This avoids calling missing contest boilerplate an algorithm bug. Changes to algorithm bodies are explicitly labeled \emph{adapted}; they were applied only to temporary tests, not your library.
+
+\subsection*{Shared contest setup}
+\begin{lstlisting}
+#include <bits/stdc++.h>
+using namespace std;
+using ll = long long;
+using vi = vector<int>;
+#define pb push_back
+#define all(x) (x).begin(), (x).end()
+// Paste only the needed data-structure snippet(s) below.
+\end{lstlisting}
+The \texttt{bits/stdc++.h} header and PBDS are GNU facilities. Use the contest's GNU C++17 or newer compiler. Several snippets reuse names such as \texttt{DSU}, \texttt{MST}, \texttt{PST}, and \texttt{segTree}; rename a type if you paste both variants into one submission.
+
+\subsection*{Notation and boundaries}
+$n$: array length or vertices; $q$: queries; $u$: updates; $m$: second grid dimension; $\sigma$: value-domain size; $B$: block length; $W=60$: XOR bit width. Inclusive $[l,r]$ contains $r-l+1$ items. Half-open $[l,r)$ contains $r-l$. Integer sums/products must fit their actual stored type, not just the return type. Unless a section says otherwise, construct nonempty arrays and give valid indices.
+
+\clearpage
+\section*{Review dashboard}
+\addcontentsline{toc}{section}{Review dashboard}
+\small
+\begin{longtable}{@{}p{0.07\linewidth}p{0.31\linewidth}p{0.19\linewidth}p{0.35\linewidth}@{}}
+\toprule
+\textbf{No.}&\textbf{Topic}&\textbf{Verdict}&\textbf{Main action / condition}\\\midrule\endhead
+1&Fenwick Tree&\bounded&0-based interface; internal sums are \texttt{int}.\\
+2&BIT 2D&\ready&1-based; keep its two operating modes separate.\\
+3&Segment Tree&\skeleton&Choose the merge operation and update meaning.\\
+4&Lazy Propagation&\ready&Range addition and range sum; use a wide type.\\
+5&Persistent Segment Tree&\ready&Valid version IDs; kth needs frequency versions.\\
+6&Persistent Lazy&\repair&Two query overloads are ambiguous.\\
+7&Segment Tree 2D&\repair&Move usage lines; fix identity for negative maxima.\\
+8&Merge Sort Tree&\ready&Static, 0-based, strict less-than counting.\\
+9&MST with Updates&\ready&Requires GNU PBDS; stores value/index pairs.\\
+10&Treap&\repair&Undefined key-split helper in \texttt{meld}.\\
+11&DSU&\ready&0-based; sizes are meaningful at roots.\\
+12&Persistent DSU&\ready&Partial persistence; time advances on every attempt.\\
+13&Mo's Algorithm&\skeleton&Four callbacks are empty.\\
+14&Mo with Updates&\skeleton&Supply callbacks, initial data, and time records.\\
+15&Mo on Trees&\skeleton&Supply toggle logic, Euler tour, and LCA.\\
+16&Hilbert Curve&\bounded&Coordinates must fit \texttt{K}; order is 64-bit.\\
+17&Dynamic Connectivity&\skeleton&Missing globals/engine; not a ready DSU solver.\\
+18&Link Cut Tree&\repair&Path addition corrupts virtual-subtree totals.\\
+19&Wavelet Tree&\repair&Child pointers are shadowed by range parameters.\\
+20&Prefix XOR Basis&\bounded&60-bit nonnegative inputs; count/sum overflow limits.\\
+21&Sparse Table&\bounded&18 levels; initialize 1-based \texttt{a} yourself.\\
+22&Prefix Sum 2D&\ready&Static additive rectangles; 1-based query corners.\\
+23&Prefix Sum 3D&\ready&Static additive cuboids; budget dense memory.\\
+24&Sqrt Decomposition&\skeleton&Storage and combining functions are unfinished.\\
+\bottomrule
+\end{longtable}
+\normalsize
+\review{rose}{Fix first}{The LCT has a reproduced wrong answer, not just missing boilerplate. Persistent lazy, treap, wavelet, and the 2D segment-tree usage preamble also have reproducible compile problems in the supplied form.}
+
+\clearpage
+\section*{Choose the simplest sufficient tool}
+\addcontentsline{toc}{section}{Choose the simplest sufficient tool}
+\begin{tabularx}{\linewidth}{@{}p{0.48\linewidth}Y@{}}
+\toprule\textbf{Your problem asks for\ldots}&\textbf{First candidate}\\\midrule
+Static rectangle/cuboid sums&2D/3D prefix sums\\
+Static minimum on an array&Sparse table\\
+Point addition and range sums&Fenwick tree\\
+Range addition and range sums&Lazy segment tree\\
+Point changes with a general associative aggregate&Completed segment tree\\
+Historical array states or version branching&Persistent segment tree\\
+Static counts below a threshold&Merge sort tree\\
+Counts below a threshold with assignments&PBDS merge sort tree\\
+Static kth / frequency queries&Repaired wavelet tree or frequency PST\\
+Insert/delete sequence positions&Repaired implicit treap\\
+Only joining components&DSU\\
+Connectivity at old times, without deletion&Persistent DSU\\
+Offline hard-to-merge range statistics&Completed Mo callbacks\\
+Offline path statistics on a fixed tree&Completed tree Mo + Euler tour + LCA\\
+Arbitrary online links/cuts in a forest&LCT; repair and test needed features first\\
+Offline graph edge insertion/deletion&Time segment tree + rollback DSU (integration needed)\\
+Subset XOR restricted to an index range&Prefix XOR basis, process queries by right endpoint\\
+\bottomrule
+\end{tabularx}
+\subsection*{Two choices that save contest time}
+Use prefix sums instead of a dynamic structure when there are no updates. Use a Fenwick tree instead of a segment tree when addition/subtraction already solves the query. For sums on fixed tree paths, prefix sums with LCA or HLD are often simpler than Mo on trees or an LCT.
+
+\subsection*{Small example: same range, different questions}
+For $a=[2,1,3,2]$ on the inclusive range $[1,3]$ using 0-based positions, the values are $[1,3,2]$. Their sum is $6$ (Fenwick/prefix sum), minimum is $1$ (sparse table), count below $3$ is $2$ (merge sort tree), second smallest is $2$ (wavelet/PST), and number of distinct values is $3$ (Mo). Choose by the \emph{operation}, not the name of the structure.
+
+\input{topics/01-fenwick}
+\input{topics/02-bit2d}
+\input{topics/03-segment}
+\input{topics/04-lazy}
+\input{topics/05-pst}
+\input{topics/06-persistent-lazy}
+\input{topics/07-segment2d}
+\input{topics/08-mst}
+\input{topics/09-mst-updates}
+\input{topics/10-treap}
+\input{topics/11-dsu}
+\input{topics/12-persistent-dsu}
+\input{topics/13-mo}
+\input{topics/14-mo-updates}
+\input{topics/15-mo-tree}
+\input{topics/16-hilbert}
+\input{topics/17-dynamic}
+\input{topics/18-lct}
+\input{topics/19-wavelet}
+\input{topics/20-xor}
+\input{topics/21-sparse}
+\input{topics/22-prefix2d}
+\input{topics/23-prefix3d}
+\input{topics/24-sqrt}
+
+\clearpage\appendix\small
+\section{Before submitting}
+\begin{enumerate}
+ \item Confirm whether indices are 0-based or 1-based and whether the right endpoint is inclusive. The sqrt template is half-open.
+ \item Match the operation to its identity: sum $\to0$, minimum $\to+\infty$, maximum $\to-\infty$. Replacing a merge operation alone is often insufficient.
+ \item Complete every required callback. A template that compiles but returns zero can still be unfinished.
+ \item Promote \emph{stored arrays and intermediate multiplication}, not only the answer variable, when sums can exceed 32 bits.
+ \item Check memory: dense 2D trees, persistent node pools, prefix snapshots, and 3D grids can dominate the limit.
+ \item Use only valid versions, ranks, and indices. Check $k$ against the available frequency before a kth query.
+ \item Reset all per-test state. In particular, avoid reusing the original wavelet \texttt{init} and Mo callback state without clearing them.
+ \item For LCT, ensure endpoints are connected before path queries. Link only across components and cut only existing edges.
+ \item Test one element, duplicates, zeros, negative values when allowed, first/last positions, and repeated updates.
+ \item Re-run checks after modifying a combiner, identity, lazy composition, or arithmetic type. A checked teaching specialization does not certify a different one.
+\end{enumerate}
+
+\section{Reproduce this review}
+The companion script loads each original file directly from the pinned revision in your Git repository. This keeps a later library edit from silently changing the reviewed input.
+\begin{lstlisting}[language=bash]
+# Run from codebook/Notes/ in the repository:
+python3 review_checks.py
+# Requires GNU g++-15 (or pass --compiler /path/to/g++).
+# The JSON lists original vs adapted tests explicitly.
+latexmk -xelatex -interaction=nonstopmode \
+  Data_Structures_Contest_Guide.tex
+\end{lstlisting}
+\texttt{review\_results.json} records source hashes, compiler version, each check, expected compile failures, and adaptation notes. Small-data tests do not establish worst-case stack safety, full numeric limits, randomized-tree adversarial bounds, or exhaustive correctness. The library files themselves were not modified for this guide.
+
+\section{Sources and further reading}
+\begin{enumerate}
+ \item \textbf{Primary source: your codebook snapshot.} \href{https://github.com/MJ5aif/cdfmn/tree/b3b9d10760c306b90e2f139b07d33750b0ec8faf/code_library/ds}{DS files at b3b9d10}. Exact interfaces and findings in this guide come from these files and the companion checks.
+ \item \textbf{GNU libstdc++ PBDS implementation.} \href{https://gcc.gnu.org/onlinedocs/gcc-16.1.0/libstdc++/api/a24104_source.html}{Order-statistics operations}. Reference for \texttt{order\_of\_key} and policy-based tree behavior; the actual review compiler was GCC 15.2.
+ \item \textbf{Sleator and Tarjan, A Data Structure for Dynamic Trees (1983).} \href{https://www.cs.cmu.edu/~sleator/papers/dynamic-trees.pdf}{Original paper}. Background on the dynamic-tree problem; this does not certify the custom aggregates in your LCT snippet.
+ \item \textbf{CP-Algorithms authors, Sqrt Decomposition.} \href{https://cp-algorithms.com/data_structures/sqrt_decomposition.html}{Article and Mo discussion}. Background for block decomposition and offline pointer movement.
+\end{enumerate}
+All numerical examples in the topic sections are added teaching examples. They are not claimed to be examples supplied in the original codebook.
+\end{document}

@@ -1,0 +1,32 @@
+\topic{Mo's Algorithm}{mo}{ds/normal_mo.cpp}
+\review{muted}{Complete first}{The pointer movement and ordering are present, but all four callbacks are empty. A distinct-count example returns zero instead of two until they are implemented.}
+\subsection*{What it does}
+Answers \emph{offline} range queries by reordering them so one maintained interval moves a short distance between queries. It is useful when adding/removing one endpoint is easy, but merging two segment answers is difficult.
+\subsection*{Complexity}
+With block size $B$ and constant-time callbacks, sorting costs \Oof{q\log q} and pointer work is \Oof{qB+n^2/B}. The source chooses $B\approx\sqrt n$, giving \Oof{(n+q)\sqrt n} when $q$ and $n$ are comparable. Storage is \Oof{n+q+V}, where $V$ is the frequency-domain size.
+\subsection*{Complete a concrete statistic: number of distinct values}
+Compress array values into $[0,V-1]$, with $V\le n$. Replace the four empty methods inside \texttt{MO}:
+\begin{lstlisting}
+void add_left(int i, const vector<int>& a) {
+  if (cnt[a[i]]++ == 0) ++res;
+}
+void add_right(int i, const vector<int>& a) { add_left(i,a); }
+void rem_left(int i, const vector<int>& a) {
+  if (--cnt[a[i]] == 0) --res;
+}
+void rem_right(int i, const vector<int>& a) { rem_left(i,a); }
+\end{lstlisting}
+\subsection*{Declare and use after completion}
+\begin{lstlisting}
+vector<int> a = {0, 1, 1, 2, 3}; // a[0] is a dummy
+MO mo(4, 2);                     // n, number of queries
+mo.add_query(1, 3, 0);           // inclusive, 1-based
+mo.add_query(2, 4, 1);
+mo.get_ans(a);
+cout << mo.ans[0] << ' ' << mo.ans[1]; // 2 3
+\end{lstlisting}
+\subsection*{Contest example and use cases}
+\worked{Values $[1,1,2,3]$: interval $[1,3]$ has distinct set $\{1,2\}$, answer $2$. Interval $[2,4]$ has $\{1,2,3\}$, answer $3$. The completed callbacks agreed with random direct-set queries.}
+Choose Mo for distinct counts, frequency-of-frequency statistics, or quantities with cheap local changes and expensive segment merging. For plain sums, use a BIT or prefix sums instead.
+\subsection*{Source-specific review}
+The array is 1-based because the initial interval is \texttt{L=1,R=0}. The source allocates \texttt{cnt} from $n$, not the largest raw value, so coordinate compression is essential for arbitrary inputs. Use a fresh instance, or reset callback state before another full processing pass. For order-sensitive statistics such as inversion counts, left/right callbacks cannot automatically share the same logic.

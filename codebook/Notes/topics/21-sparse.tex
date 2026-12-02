@@ -1,0 +1,24 @@
+\topic{Sparse Table (RMQ)}{sparse}{ds/sparse_table.cpp}
+\review{amber}{Checked within the fixed-level limit}{All small static minimum queries agreed with direct minima. The table has exactly 18 levels; the \texttt{N} field does not allocate or populate the input vector.}
+\subsection*{What it does}
+Precomputes an answer for each interval whose length is a power of two. A range minimum uses two possibly overlapping blocks that together cover the requested interval. Overlap is safe because minimum is idempotent: $\min(x,x)=x$.
+\subsection*{Complexity}
+The usual adaptive structure builds/stores \Oof{n\log n} entries and answers in \Oof{1}. This source specifically allocates $18(n+1)$ entries and loops through 18 levels. Query lengths must be below $2^{18}$, since a length-$2^{18}$ query indexes missing level 18.
+\subsection*{Declare and use}
+\begin{lstlisting}
+SparseTable<int> st;
+st.a = {0, 8, 3, 6, 1}; // dummy 0; actual data at 1..4
+st.build(4);
+int minimum = st.query(2,4); // 1
+// Inclusive, 1-based, nonempty range.
+\end{lstlisting}
+\subsection*{Contest example and use cases}
+\worked{For $[8,3,6,1]$, query $[2,4]$ has length 3. Take the length-2 blocks $[2,3]$ and $[3,4]$, with minima $3$ and $1$. Their minimum is $1$; counting position 3 twice does not affect a minimum.}
+Choose it for many static RMQ, GCD, AND, or OR queries after changing the combiner consistently. It is especially useful when there are no updates and constant-time queries matter.
+\subsection*{Source-specific review}
+\begin{itemize}
+ \item Resize and fill \texttt{a[1..n]} before \texttt{build}; the default vector is empty.
+ \item Do not substitute addition into this overlapping query: even a length-1 query would add the same element twice. Use prefix sums for static sums.
+ \item For larger input domains, derive \texttt{levels=32-\_\_builtin\_clz(n)} for positive $n$, and use it in both allocation and the build loop. That capacity change needs a separate check.
+ \item Never query an empty interval: \texttt{\_\_builtin\_clz(0)} is invalid. Updates are not supported.
+\end{itemize}

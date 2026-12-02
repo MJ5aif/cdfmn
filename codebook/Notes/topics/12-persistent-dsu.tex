@@ -1,0 +1,23 @@
+\topic{Persistent DSU}{persistent-dsu}{ds/dsu.cpp}
+\review{green}{Checked within contract}{Connectivity and component sizes at every past time agreed with saved component labels. Failed merge attempts were included in the time checks.}
+\subsection*{What it does}
+Answers component queries at past times while adding unions only to the newest state. This is \textbf{partial persistence}: you may inspect old times, but cannot branch a new union history from an old time. Each root keeps timestamped size/parent history; union by size avoids a long parent chain without path compression.
+\subsection*{Complexity}
+Construction \Oof{n}; union, historical root, connectivity, and historical size queries \Oof{\log n}. For $u$ successful joins, storage is \Oof{n+u}; because joins never split, $u\le n-1$. Failed attempts advance time without adding history records.
+\subsection*{Declare and use}
+\begin{lstlisting}
+DSU dsu(4);                   // use vertices 1..4
+dsu.merge(1, 2);              // time = 1
+dsu.merge(2, 3);              // time = 2
+bool before = dsu.same(1, 3, 1); // false
+bool after = dsu.same(1, 3, 2);  // true
+int old_size = dsu.size(1, 1);   // 2
+dsu.merge(1, 3);              // unsuccessful, but time = 3
+\end{lstlisting}
+\subsection*{Contest workflow and example}
+Save \texttt{dsu.time} when an event boundary matters. Time means \emph{merge-call count}, not successful-union count. To find the first time two vertices became connected, binary-search valid times using \texttt{same}; connectivity is monotone because edges are only added.
+\worked{At time 1, components include $\{1,2\}$ and $\{3\}$. At time 2, they become $\{1,2,3\}$. Thus \texttt{same(1,3,1)} is false, while \texttt{size(1,2)} is $3$.}
+\subsection*{When to choose it}
+``Were $u$ and $v$ connected after the first $t$ additions?'', historical component sizes, or the earliest connection time. If edges are removed, this monotone history is not enough; consider offline rollback connectivity instead.
+\subsection*{Source-specific review}
+Use times $0\le t\le\texttt{dsu.time}$. Do not add path compression: changing parents would destroy the historical interpretation. The constructor allocates $n+1$ vertices; the examples consistently use 1-based IDs. Reset by constructing a new object. This type collides by name with the ordinary \texttt{DSU}.

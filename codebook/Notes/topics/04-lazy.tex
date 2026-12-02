@@ -1,0 +1,21 @@
+\topic{Lazy Propagation}{lazy}{ds/segtree_lazy.cpp}
+\review{green}{Checked within contract}{The current snapshot is the range-add/range-sum \texttt{segTree<T>} variant. Randomized inclusive updates and queries agreed with a naive array.}
+\subsection*{What it does}
+Adds a value to every element of an interval and obtains interval sums. A lazy tag records an addition that applies to a whole segment, avoiding a separate update to every leaf. Its contribution to a segment sum is $\text{addition}\times\text{segment length}$.
+\subsection*{Complexity}
+Construction \Oof{n}, range addition and range-sum query \Oof{\log n}, memory \Oof{n}. Building a nonzero initial array by single-position additions costs \Oof{n\log n}.
+\subsection*{Declare and use}
+\begin{lstlisting}
+segTree<long long> st(5);   // starts with five zeros
+st.update(1, 3, 4);        // [0,4,4,4,0]
+st.update(2, 4, -1);       // [0,4,3,3,-1]
+long long ans = st.query(1, 4); // 9
+// All indices are 0-based; both endpoints are included.
+\end{lstlisting}
+\subsection*{Contest workflow and example}
+Use the public three-argument \texttt{update} and two-argument \texttt{query}; they supply the root and internal padded bounds. For a new test case, construct a new instance. Use \texttt{long long} if any interval sum or lazy multiplication can exceed 32 bits.
+\worked{After adding $4$ to $[1,3]$ and $-1$ to $[2,4]$, sum $[1,4]=4+3+3-1=9$. The whole-array sum is also $9$ because index $0$ remains zero.}
+\subsection*{When to choose it}
+Range increments with range sums: interval rewards, repeated additions to subarrays, resource allocation, or HLD path additions when the tree decomposition supplies array intervals.
+\subsection*{Source-specific review}
+This version supports \emph{addition tags only}. It does not implement assignment tags or affine updates $x\mapsto ax+b$. Such changes require a different tag composition rule; adding another field without deriving composition is unsafe. The source uses zero as both the sum identity and the no-pending-addition tag, which is correct for this specialization. Choose a positive size and valid ranges.

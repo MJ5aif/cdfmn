@@ -1,0 +1,31 @@
+\topic{Persistent Segment Tree}{pst}{ds/persistent_segtree.cpp}
+\review{green}{Checked within contract}{Branching assignment/addition versions and kth queries on prefix-frequency versions agreed with naive models. The source uses indices into a growing node vector, not invalidatable node pointers.}
+\subsection*{What it does}
+Keeps old array states. Updating one position copies only nodes on its root-to-leaf path; untouched subtrees are shared. Each returned version ID identifies a root. You can branch from any existing version.
+\subsection*{Complexity}
+Optional initial array build \Oof{n}; update, range sum, and valid kth query \Oof{\log n}. With $u$ updates, memory is \Oof{n+u\log n} after a full build, or \Oof{1+u\log n} from the implicit zero root, plus \Oof{u} root IDs. The constructor's reserve is not a hard node limit.
+\subsection*{Declare and use}
+\begin{lstlisting}
+vector<long long> a = {2, 1, 3};
+PST<long long> st(3);
+st.init(a);                         // version 0
+int v1 = st.update(0, 1, 7);         // assignment: [2,7,3]
+int v2 = st.update(0, 2, 4, true);   // add: [2,1,7]
+long long old = st.query(0, 0, 2);   // 6
+long long now = st.query(v1, 0, 2);  // 12
+long long branch = st.query(v2, 0, 2); // 10
+\end{lstlisting}
+\subsection*{Contest workflow: kth smallest in a subarray}
+Compress values to $[0,\sigma-1]$. Version $i$ stores frequencies of the first $i$ values. Leave version 0 as the implicit all-zero tree and use additive updates:
+\begin{lstlisting}
+PST<int> freq(sigma);
+int v = 0;
+for (int x : compressed) v = freq.update(v, x, 1, true);
+int compressed_answer = freq.query_kth(l, r + 1, k);
+// Here [l,r] is a 0-based subarray and k starts at 1.
+\end{lstlisting}
+\worked{Values $[4,1,4,0,2]$: choose subarray $[1,4]$. Sorted values are $[0,1,2,4]$, so $k=3$ returns value $2$. Decode the compressed rank through your sorted unique-value array.}
+\subsection*{When to choose it}
+Versioned array sums, branching history, static range order statistics, and prefix-state differences. Do not subtract two arbitrary assignment versions and assume the result is a valid frequency multiset.
+\subsection*{Source-specific review}
+For \texttt{query\_kth}, require $1\le k\le$ the total difference count, and nonnegative frequency differences at every leaf. The method does not validate this. Call \texttt{init} only at initial setup; it rewrites root 0 rather than clearing the version list. Initial data and valid positions are 0-based; $n$ must be positive.

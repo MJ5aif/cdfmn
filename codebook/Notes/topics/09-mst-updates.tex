@@ -1,0 +1,27 @@
+\topic{Merge Sort Tree with Updates}{mst-updates}{ds/mst_with_update.cpp}
+\review{green}{Checked with GNU PBDS}{Random point assignments and strict-less-than range counts agreed with a naive array. The codebook heading's ``Merse'' spelling is only a title typo.}
+\subsection*{What it does}
+Replaces each sorted vector with an order-statistics tree. Point assignments erase the old pair and insert the new pair at every segment-tree node on the path. Pairs \texttt{(value,index)} preserve duplicate values without needing a multiset policy.
+\subsection*{Complexity}
+This build inserts elements into ordered trees, so its bound is \Oof{n\log^2 n}, not the static variant's \Oof{n\log n}. Updates and range counts take \Oof{\log^2 n}; stored entries take \Oof{n\log n}, with considerable tree-node overhead.
+\subsection*{Declare and use}
+\begin{lstlisting}
+#include <ext/pb_ds/assoc_container.hpp>
+#include <ext/pb_ds/tree_policy.hpp>
+using namespace __gnu_pbds;
+template<class T> using ordered_set = tree<T, null_type,
+  less<T>, rb_tree_tag, tree_order_statistics_node_update>;
+// Paste this MST variant, with pb/all macros available.
+vector<int> a = {5, 1, 5, 3, 2};
+MST<int> st(a);
+int before = st.query(1, 4, 4); // 3
+st.update(2, 0);               // assignment, not addition
+int after = st.query(1, 4, 4);  // 4
+\end{lstlisting}
+\subsection*{Contest workflow and example}
+Keep all updates going through \texttt{st.update}; it maintains the tree's internal copy of old values. If the problem's operation is ``add $d$ at $i$,'' maintain the current value and pass the resulting assignment.
+\worked{The queried values start as $[1,5,3,2]$ with three values below $4$. Replacing the $5$ by $0$ makes all four values below $4$. Equal values remain separate because their indices differ.}
+\subsection*{When to choose it}
+Online range counting with point assignments, dynamic order statistics over an index interval, or two-dimensional counting where one coordinate changes. A BIT/segment tree is simpler for sums; the PBDS overhead is unnecessary there.
+\subsection*{Source-specific review}
+\texttt{order\_of\_key(\{x,0\})} counts values $<x$ because all stored indices are nonnegative. Keep that invariant if adapting pair keys. This is a GNU-specific structure; ordinary \texttt{std::set} has no \texttt{order\_of\_key}. This type and the static variant are both named \texttt{MST}; rename one if both are needed.

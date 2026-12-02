@@ -1,0 +1,372 @@
+{
+  "source_commit": "b3b9d10760c306b90e2f139b07d33750b0ec8faf",
+  "compiler": "g++-15 (Homebrew GCC 15.2.0) 15.2.0",
+  "source_sha256": {
+    "code_library/ds/bit2d.cpp": "241624319236421fc07d2e9defefb4317c4dd9bcb968d3f1c5ebd2267b6ccbfd",
+    "code_library/ds/disjoint_set.cpp": "349e6f551c61e8b82c61e1bf20293d1df94617e899b35fe7b2ce49de35d8b159",
+    "code_library/ds/dsu.cpp": "cf8d36852db3a080bd8c8b8ed8a27070a00700314042d5cf09571b4aeceba5eb",
+    "code_library/ds/dynamic_connectivity.cpp": "268867541c1ed925cd2a177bfd87c032b95e7b27fb506bbcb653a37b305f49d3",
+    "code_library/ds/fenwick.cpp": "2e22acae4c8c2041e68827576dcb0a5000e2c48dda7eb5e0af907af7c58e7747",
+    "code_library/ds/hilbert_curve.cpp": "d7bb0761e44dec6c7eb1105c74436c828c940f1d99809f8e260b3a757194bee5",
+    "code_library/ds/link_cut_tree.cpp": "b39cb8e7bfbcdea134f3a6b83e8948153166d42d2d7fca3f554cfc2f25e426e6",
+    "code_library/ds/mos_on_trees.cpp": "16474bbc3e7ec3ff4bbd637768735454231fddfddec2a326c73a55810a004c0b",
+    "code_library/ds/mos_with_updates.cpp": "fd542261cd8194447f1931d263ba87d888ff8a36892f302231c3c49669c2b244",
+    "code_library/ds/mst.cpp": "1b4a2b9c5fa53dd61970d7c76ca05800e8f2a4c0b8185cf1dcc34749b61c81df",
+    "code_library/ds/mst_with_update.cpp": "145b2cb8bed6e4c38d57f54a9e6702ff0b5ee26c0d4b630fd074c2147a6522f3",
+    "code_library/ds/normal_mo.cpp": "d184ff8d3a0861e6c2f261ad1963fa469d9920a3b47f2ab146a216c1ad246e06",
+    "code_library/ds/persistent_lazy_propagation.cpp": "4e488329617e85c7a2b85dec008d8c34d46291b326ca512923df781307144e75",
+    "code_library/ds/persistent_segtree.cpp": "44b1fb2a94e410d29856047922cb1812a3bdba1f351f2e8739396b44a65e1e8d",
+    "code_library/ds/pref_sum_2D.cpp": "34e6adeeae45e3c8c2b368250ee91bff4c38d1983b1fc549c896de08ed3cbaa7",
+    "code_library/ds/pref_sum_3D.cpp": "620134f42ac72e7e56287f243a46f359fc6975fbde7247939e5b83012ec565f6",
+    "code_library/ds/prefix_xor_basis.cpp": "9cca63099cc77c58cfec6ab35076adf4c6bcaa897286dd5f3a8a9bf0d7b929c2",
+    "code_library/ds/segtree.cpp": "5df3478f0b395cff548a7f94134732acd2646da04fb1e2cf726cde3c5500769f",
+    "code_library/ds/segtree_2D.cpp": "fc1a9c8cb67448e8190e60285d602c58fe4fb037b1c9cbbd12438be7f950414d",
+    "code_library/ds/segtree_lazy.cpp": "4dd2854973115f375ac12b08eb768f5bfaf1ca532595a86239f2952f446bf7c1",
+    "code_library/ds/sparse_table.cpp": "28ffb93394e294d9633e28c9748dfa4387fc277803f45f50a64d537a8982c50b",
+    "code_library/ds/sqrt_decomposition.cpp": "6d4c69f99d492bdb299768a938c49459a53b3e820b61689e1e31b8ddc2bfe4e3",
+    "code_library/ds/treap.cpp": "2984fbc2b880ece24b8001cafbfeef88c737bab8454777f5a6ecb6272a866830",
+    "code_library/ds/wavelet_tree.cpp": "a0198f1551cbcceb51bfca2c1c59310220bc8c94b9a25bb6f2c3de5a4e3c64f4"
+  },
+  "tests": [
+    {
+      "name": "01 Fenwick: sums, selection, difference mode",
+      "source": "ds/fenwick.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "random point/range sums, lower_bound sentinel, and separate difference mode agree",
+      "note": "Original implementation; standard headers and aliases supplied.",
+      "adaptation": null,
+      "seconds": 3.39
+    },
+    {
+      "name": "02 BIT2D: rectangles in both supported modes",
+      "source": "ds/bit2d.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "point-add/rectangle-sum and rectangle-add/point-query agree",
+      "note": "Original implementation; standard headers and aliases supplied.",
+      "adaptation": null,
+      "seconds": 4.26
+    },
+    {
+      "name": "03 Segment tree: unfinished combine reproduced",
+      "source": "ds/segtree.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "update(0,5) then query(0,0) returns 0, not the intended sum 5",
+      "note": "Original implementation; standard headers and aliases supplied.",
+      "adaptation": null,
+      "seconds": 1.717
+    },
+    {
+      "name": "03 Segment tree: sum customization",
+      "source": "ds/segtree.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "point-add/range-sum works after setting combine",
+      "note": "Adapted: only combine now returns left + right; original updates remain additions.",
+      "adaptation": "segment_sum",
+      "seconds": 1.989
+    },
+    {
+      "name": "04 Lazy propagation: randomized range-add/sum",
+      "source": "ds/segtree_lazy.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "random updates and sums agree, including non-power-of-two sizes",
+      "note": "Original implementation; standard headers and aliases supplied.",
+      "adaptation": null,
+      "seconds": 2.105
+    },
+    {
+      "name": "05 PST: branching versions and prefix kth",
+      "source": "ds/persistent_segtree.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "branching assignment/addition versions stay unchanged; prefix frequency kth agrees",
+      "note": "Original implementation; standard headers and aliases supplied.",
+      "adaptation": null,
+      "seconds": 2.548
+    },
+    {
+      "name": "06 Persistent lazy: ambiguous query compilation",
+      "source": "ds/persistent_lazy_propagation.cpp",
+      "ok": true,
+      "outcome": "expected compile failure reproduced",
+      "detail": "<temporary>/test.cpp:80:25: error: call of overloaded 'query(int&, int&, int&, int&, int&)' is ambiguous\n<temporary>/test.cpp:80:50: error: call of overloaded 'query(int&, int, int&, int&, int&)' is ambiguous",
+      "note": "Original implementation; standard headers and aliases supplied.",
+      "adaptation": "pool",
+      "seconds": 1.039
+    },
+    {
+      "name": "06 Persistent lazy: non-propagating-only repair",
+      "source": "ds/persistent_lazy_propagation.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "branching versions agree after removing ambiguous propagating overload; reads allocate no nodes",
+      "note": "Adapted: supplied N=1000 and ll; removed the six-argument propagating overload.",
+      "adaptation": "persistent_lazy",
+      "seconds": 1.854
+    },
+    {
+      "name": "07 ST2D: top-level usage compilation",
+      "source": "ds/segtree_2D.cpp",
+      "ok": true,
+      "outcome": "expected compile failure reproduced",
+      "detail": "<temporary>/test.cpp:18:1: error: 'ST2D' does not name a type\n<temporary>/test.cpp:19:1: error: 'sg' does not name a type\n<temporary>/test.cpp:20:1: error: 'sg' does not name a type",
+      "note": "Original implementation; standard headers and aliases supplied.",
+      "adaptation": null,
+      "seconds": 1.009
+    },
+    {
+      "name": "07 ST2D: negative maximum counterexample",
+      "source": "ds/segtree_2D.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "after filling a 2x2 grid with -5, one-cell maximum returns 0 instead of -5",
+      "note": "Context repair only: moved illustrative usage out of namespace scope by omitting the four-line preamble.",
+      "adaptation": "st2d",
+      "seconds": 1.929
+    },
+    {
+      "name": "07 ST2D: negative identity repair",
+      "source": "ds/segtree_2D.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "random signed point assignments and rectangle maxima agree after identity repair",
+      "note": "Adapted: moved usage to main and changed both disjoint-query returns to LLONG_MIN; initial cells remain zero.",
+      "adaptation": "st2d_negative",
+      "seconds": 2.124
+    },
+    {
+      "name": "08 Merge sort tree: static counts",
+      "source": "ds/mst.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "strict less-than counts agree, including duplicates and negative values",
+      "note": "Original implementation; standard headers and aliases supplied.",
+      "adaptation": null,
+      "seconds": 2.032
+    },
+    {
+      "name": "09 Merge sort tree with updates: PBDS counts",
+      "source": "ds/mst_with_update.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "GNU PBDS variant agrees after repeated assignments, including duplicates",
+      "note": "Original implementation; standard headers and aliases supplied.",
+      "adaptation": null,
+      "seconds": 2.194
+    },
+    {
+      "name": "10 Treap: missing split_by_key compilation",
+      "source": "ds/treap.cpp",
+      "ok": true,
+      "outcome": "expected compile failure reproduced",
+      "detail": "<temporary>/test.cpp:62:19: error: 'split_by_key' was not declared in this scope",
+      "note": "Original implementation; standard headers and aliases supplied.",
+      "adaptation": null,
+      "seconds": 1.004
+    },
+    {
+      "name": "10 Treap: implicit-sequence subset repair",
+      "source": "ds/treap.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "sequence insertion, erasure, lazy addition, and sums agree after dropping undefined meld helper",
+      "note": "Adapted: removed unused key-based meld only. Tests use small int values and valid 1-based indices.",
+      "adaptation": "treap",
+      "seconds": 2.233
+    },
+    {
+      "name": "11 DSU: random unions, roots, reinitialization",
+      "source": "ds/disjoint_set.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "connectivity, component sizes, and init agree",
+      "note": "Original implementation; standard headers and aliases supplied.",
+      "adaptation": null,
+      "seconds": 2.407
+    },
+    {
+      "name": "12 Persistent DSU: historical queries",
+      "source": "ds/dsu.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "historical connectivity and sizes agree; unsuccessful merge attempts also advance time",
+      "note": "Original implementation; standard headers and aliases supplied.",
+      "adaptation": null,
+      "seconds": 1.896
+    },
+    {
+      "name": "13 Mo: empty callback counterexample",
+      "source": "ds/normal_mo.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "distinct-count example returns 0, expected 2: all four callbacks are empty",
+      "note": "Original implementation; standard headers and aliases supplied.",
+      "adaptation": null,
+      "seconds": 2.153
+    },
+    {
+      "name": "13 Mo: distinct-count completion",
+      "source": "ds/normal_mo.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "distinct-count callbacks make randomized static queries agree",
+      "note": "Adapted: supplied four frequency-based callbacks for number of distinct values.",
+      "adaptation": "mo",
+      "seconds": 2.001
+    },
+    {
+      "name": "14 Mo with updates: range-sum completion",
+      "source": "ds/mos_with_updates.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "completed range-sum callbacks agree while moving time forward and backward",
+      "note": "Adapted: add/del maintain range sum; initialized a[1..n]; the original callbacks are placeholders.",
+      "adaptation": "mo_updates",
+      "seconds": 2.131
+    },
+    {
+      "name": "15 Mo on trees: distinct-count completion",
+      "source": "ds/mos_on_trees.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "completed toggle callback agrees on random tree paths and LCA cases",
+      "note": "Adapted: supplied a frequency-based toggle; harness supplies the required Euler tour and LCA.",
+      "adaptation": "mo_tree",
+      "seconds": 2.16
+    },
+    {
+      "name": "16 Hilbert: bijection and adjacent cells",
+      "source": "ds/hilbert_curve.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "orders are unique and consecutive cells share an edge for complete grids K=1..7",
+      "note": "Original implementation; standard headers and aliases supplied.",
+      "adaptation": null,
+      "seconds": 2.086
+    },
+    {
+      "name": "17 Dynamic connectivity: missing integration",
+      "source": "ds/dynamic_connectivity.cpp",
+      "ok": true,
+      "outcome": "expected compile failure reproduced",
+      "detail": "<temporary>/test.cpp:20:10: error: 'query' was not declared in this scope\n<temporary>/test.cpp:20:15: error: template argument 1 is invalid\n<temporary>/test.cpp:20:15: error: template argument 2 is invalid\n<temporary>/test.cpp:20:19: error: 'maxN' was not declared in this scope\n<temporary>/test.cpp:22:49: error: 'query' has not been declared\n<temporary>/test.cpp:24:9: error: 't' was not declared in this scope; did you mean 'tm'?\n<temporary>/test.cpp:33:14: error: 't' was not declared in this scope; did you mean 'tm'?\n<temporary>/test.cpp:34:24: error: 'croot' was not declared in this scope; did you mean 'root'?\n<temporary>/test.cpp:34:32: error: 'pst' was not declared in this scope\n<temporary>/test.cpp:37:14: error: 'ask' was not declared in this scope\n<temporary>/test.cpp:38:13: error: 'ans' was not declared in this scope; did you mean 'abs'?\n<temporary>/test.cpp:38:22: error: 'pst' was not declared in this scope\n<temporary>/test.cpp:38:32: error: 'croot' was not declared in this scope; did you mean 'root'?\n<temporary>/test.cpp:41:25: error: 'croot' was not declared in this scope; did you mean 'root'?\n<temporary>/test.cpp:43:5: error: 'pst' was not declared in this scope\n<temporary>/test.cpp:43:13: error: 'init' was not declared in this scope; did you mean 'int'?",
+      "note": "Original implementation; standard headers and aliases supplied.",
+      "adaptation": null,
+      "seconds": 1.178
+    },
+    {
+      "name": "18 LCT: path-only aggregates",
+      "source": "ds/link_cut_tree.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "path sums/minima/additions agree on a fixed random tree with finite initialized values",
+      "note": "Original implementation; standard headers and aliases supplied.",
+      "adaptation": null,
+      "seconds": 2.345
+    },
+    {
+      "name": "18 LCT: path update corrupts virtual subtree sum",
+      "source": "ds/link_cut_tree.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "edges 1-2,2-3,2-4; add_path(1,3,5); subtree(2,root=1) returns 15, expected 10",
+      "note": "Original implementation; standard headers and aliases supplied.",
+      "adaptation": null,
+      "seconds": 2.553
+    },
+    {
+      "name": "18 LCT: virtual-subtree accounting repair",
+      "source": "ds/link_cut_tree.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "point/path updates, rooted subtree sums, link/cut and connectivity agree after accounting repair",
+      "note": "Adapted: path add increments subsum by v*sz, and does not increment virtual vsum.",
+      "adaptation": "lct",
+      "seconds": 2.126
+    },
+    {
+      "name": "19 Wavelet: child pointers shadowed by parameters",
+      "source": "ds/wavelet_tree.cpp",
+      "ok": true,
+      "outcome": "expected compile failure reproduced",
+      "detail": "<temporary>/test.cpp:55:13: error: base operand of '->' is not a pointer\n<temporary>/test.cpp:55:37: error: base operand of '->' is not a pointer\n<temporary>/test.cpp:62:27: error: base operand of '->' is not a pointer\n<temporary>/test.cpp:63:13: error: base operand of '->' is not a pointer\n<temporary>/test.cpp:70:13: error: base operand of '->' is not a pointer\n<temporary>/test.cpp:70:37: error: base operand of '->' is not a pointer",
+      "note": "Original implementation; standard headers and aliases supplied.",
+      "adaptation": null,
+      "seconds": 1.017
+    },
+    {
+      "name": "19 Wavelet: kth, frequencies, threshold sums",
+      "source": "ds/wavelet_tree.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "all four query types agree after qualifying child pointers; tested small signed values and one init per object",
+      "note": "Adapted: qualified child pointers as this->l and this->r in LTE/count/sum; original integer sums unchanged.",
+      "adaptation": "wavelet",
+      "seconds": 2.172
+    },
+    {
+      "name": "20 Prefix XOR: all subset oracles",
+      "source": "ds/prefix_xor_basis.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "rank, membership, min/max, multiplicity and subset sum agree for all short suffixes, including empty ones",
+      "note": "Original implementation; standard headers and aliases supplied.",
+      "adaptation": null,
+      "seconds": 2.16
+    },
+    {
+      "name": "21 Sparse table: static minima",
+      "source": "ds/sparse_table.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "all small static minimum queries agree; hardcoded 18-level limit reviewed separately",
+      "note": "Original implementation; standard headers and aliases supplied.",
+      "adaptation": null,
+      "seconds": 2.395
+    },
+    {
+      "name": "22 PrefixSum2D: all rectangles",
+      "source": "ds/pref_sum_2D.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "all rectangles agree on a signed grid",
+      "note": "Original implementation; standard headers and aliases supplied.",
+      "adaptation": null,
+      "seconds": 2.326
+    },
+    {
+      "name": "23 PrefixSum3D: all cuboids",
+      "source": "ds/pref_sum_3D.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "all cuboids agree on a signed 3D grid",
+      "note": "Original implementation; standard headers and aliases supplied.",
+      "adaptation": null,
+      "seconds": 1.916
+    },
+    {
+      "name": "24 Sqrt decomposition: uninitialized storage reproduced",
+      "source": "ds/sqrt_decomposition.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "constructor leaves data and block maps empty; updater and combining functions are unfinished",
+      "note": "Original implementation; standard headers and aliases supplied.",
+      "adaptation": null,
+      "seconds": 2.162
+    },
+    {
+      "name": "24 Sqrt decomposition: equality-count completion",
+      "source": "ds/sqrt_decomposition.cpp",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "completed map-backed equality counts agree with updates and half-open ranges",
+      "note": "Adapted: filled constructor/upd/combine/combineBlock for frequency of a chosen int value.",
+      "adaptation": "sqrt",
+      "seconds": 1.859
+    }
+  ]
+}

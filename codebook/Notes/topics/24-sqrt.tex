@@ -1,0 +1,39 @@
+\topic{Square Root Decomposition}{sqrt}{ds/sqrt_decomposition.cpp}
+\review{muted}{Complete first}{The original constructor leaves both storage vectors empty. \texttt{upd}, \texttt{combine}, and \texttt{combineBlock} are placeholders; the latter two also have no return value. The boundary-scanning query alone is not a finished structure.}
+\subsection*{What it does}
+Splits an array into blocks of about $\sqrt n$ items. A query scans its two partial end blocks directly and uses summaries for complete middle blocks. Your source already scans a \textbf{0-based half-open} interval $[l,r)$ because it decrements $r$ internally.
+\subsection*{A concrete completion: count occurrences of a value}
+Use the existing per-block \texttt{map<int,int>} as a frequency table. Fill the constructor with:
+\begin{lstlisting}
+sz = sqrt(n) + 1;
+a.assign(arr.begin(), arr.end());
+b.resize((n + sz - 1) / sz);
+for (int i=0; i<n; ++i) ++b[i/sz][int(a[i])];
+\end{lstlisting}
+Complete the three methods inside the struct:
+\begin{lstlisting}
+void upd(int i, ll v) {
+  auto& block = b[i/sz];
+  if (--block[int(a[i])] == 0) block.erase(int(a[i]));
+  a[i] = v;
+  ++block[int(v)];
+}
+ll combine(ll s, ll elem, int v) { return s + (elem==v); }
+ll combineBlock(ll s, map<int,int>& block, int v) {
+  auto it=block.find(v);
+  return s + (it==block.end() ? 0 : it->second);
+}
+\end{lstlisting}
+\subsection*{Complexity of this completion}
+With block length $B$, build \Oof{n\log B}, point assignment \Oof{\log B}, query \Oof{B+(n/B)\log B}, memory \Oof{n}. The map lookup is not constant time. For a different \texttt{combineBlock}, derive its actual cost; scanning an entire map can lose the sqrt speedup.
+\subsection*{Declare, use, and teaching example}
+\begin{lstlisting}
+vi a = {2,1,2,3,2};
+SqrtDecomp st(a.size(), a);  // after completing methods
+ll before = st.query(1,5,2); // 2, range positions 1..4
+st.upd(2,4);                // assignment: [2,1,4,3,2]
+ll after = st.query(1,5,2);  // 1
+\end{lstlisting}
+\worked{Range $[1,5)$ starts as $[1,2,3,2]$, containing two 2s. Assign index 2 to 4; the range becomes $[1,4,3,2]$ and contains one 2. The completed map-backed version matched random assignments and direct counting.}
+\subsection*{When to choose it and limits}
+Choose it when custom block summaries are simpler than segment-tree merging. This completion uses \texttt{int}-valued data and keys, matching \texttt{vi} and \texttt{map<int,int>}.

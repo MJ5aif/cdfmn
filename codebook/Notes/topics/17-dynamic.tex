@@ -1,0 +1,24 @@
+\topic{Dynamic Connectivity / Time Segment Tree}{dynamic}{ds/dynamic_connectivity.cpp}
+\review{muted}{Integration skeleton, not a ready connectivity solver}{The original file does not compile with contest aliases alone: \texttt{query}, \texttt{maxN}, \texttt{pst}, \texttt{ask}, and \texttt{ans} are external. Its current engine applies persistent range updates; it is not a rollback DSU implementation.}
+\subsection*{What the supplied code actually does}
+Stores each update on the segment-tree nodes covering its active \emph{time interval}. A DFS applies all updates on the current root-to-leaf path. At a time leaf, it answers that time's query. It restores the persistent node-pool pointer on return, reusing temporary memory between branches.
+The fields \texttt{u.a,u.b,u.h} are passed to \texttt{pst.upd} as a value-domain interval and an increment. Treating them as graph-edge endpoints would not turn this code into a connectivity solver.
+\subsection*{Complexity}
+For $I$ active intervals and $T$ time points, each interval is stored in \Oof{\log T} nodes, using \Oof{T+I\log T} storage. With the intended persistent range-add engine on $M$ coordinates, work is
+\[\Oof{I\log T\log M+q\log M},\]
+plus building that engine. Pool memory depends on peak simultaneously active update nodes; it still needs a proven capacity bound.
+For a \emph{graph} adaptation using union-by-size rollback DSU without compression, the standard bound is \Oof{I\log T\log n+q\log n}, with edge storage plus DSU/history memory. That graph adaptation is not included or runtime-verified in the original file.
+\subsection*{Declaration and integration contract}
+This is the original interface shape, \textbf{not a standalone working example}:
+\begin{lstlisting}
+// First supply query{a,b,h}, maxN, pst, ask[], ans[].
+// Use the repaired non-propagating PST query from topic 6.
+ST timeline(T);
+timeline.upd(1, 1, T, first_time, last_time, operation);
+timeline.dfs(1, 1, T, initial_root, value_domain_size);
+\end{lstlisting}
+For real offline connectivity, replace the engine calls with the following protocol (pseudocode): save a rollback-DSU snapshot; merge each stored edge; answer component queries at a leaf; recurse into children; roll back to the snapshot. The ordinary path-compressing DSU in this codebook cannot be undone as written.
+\subsection*{Contest example: convert lifetimes correctly}
+\worked{At time 1 add edge $(1,2)$; at 2 ask whether 1 and 2 connect (yes); at 3 add $(2,3)$; at 4 ask whether 1 and 3 connect (yes); at 5 remove $(1,2)$; at 6 ask again (no). Store edge $(1,2)$ on inclusive times $[1,4]$, and $(2,3)$ on $[3,6]$.}
+\subsection*{When to choose it and review notes}
+Offline insertions/deletions with known lifetimes, temporary constraints, or a reversible state that is easy to maintain during DFS. Normalize undirected edge pairs and handle repeated active edges consistently when computing lifetimes. Unclosed intervals end at $T$. A persistent pool used with pointer rollback must not mutate older nodes during queries: use the non-propagating repaired query. The review reproduced the missing-integration compile failure; it does not claim the unspecified external globals form a tested solver.

@@ -1,0 +1,31 @@
+\topic{Wavelet Tree}{wavelet}{ds/wavelet_tree.cpp}
+\review{rose}{Repair before use}{In \texttt{LTE}, \texttt{count}, and \texttt{sum}, the integer range parameters \texttt{l,r} hide the child pointers with the same names. Expressions such as \texttt{l->LTE} therefore do not compile.}
+\subsection*{What it does}
+Recursively partitions values around a midpoint while storing how many items of every prefix went left. This maps an original index range into corresponding child ranges, supporting static kth, frequency, threshold-count, and threshold-sum queries.
+\subsection*{Required repair}
+Qualify every child access in those three methods as \texttt{this->l} or \texttt{this->r}. For example:
+\begin{lstlisting}
+return this->l->LTE(lb + 1, rb, k)
+     + this->r->LTE(l - lb, r - rb, k);
+// Do the same for count() and sum(). kth() already does it.
+\end{lstlisting}
+After that compile repair, all four operations agreed with sorted/counting oracles on small arrays, including duplicates and negative values.
+\subsection*{Complexity}
+With normal linear-time partitioning, construction and storage are \Oof{n\log\sigma}; kth, equality count, threshold count, and threshold sum are \Oof{\log\sigma}. Here $\sigma$ describes the represented integer value range, not necessarily the number of distinct inputs. Compress values when suitable, while remembering that compression changes values used by sums.
+\subsection*{Declare and use after repair}
+\begin{lstlisting}
+vector<int> a = {3,1,4,1,5};
+vector<int> work = a; // init rearranges its input buffer
+wavelet_tree wt;
+wt.init(work.data(), work.data()+work.size(), 1, 5);
+int kth = wt.kth(1,4,2);      // 1: second smallest
+int le = wt.LTE(1,4,2);       // 2: count <= 2
+int eq = wt.count(1,4,1);     // 2: count == 1
+int sum = wt.sum(1,4,2);      // 2: sum of values <= 2
+// Queries use 1-based positions and inclusive endpoints.
+\end{lstlisting}
+\subsection*{Contest example and use cases}
+\worked{Original positions $[1,4]$ contain $[3,1,4,1]$. Sorted: $[1,1,3,4]$. The second smallest is $1$; there are two values $\le2$, and their sum is $2$. The query still refers to original positions, despite the work buffer being partitioned.}
+Useful for many static range kth, median, frequency, and threshold queries. A mutable array needs a different structure; this tree has no update method.
+\subsection*{Source-specific limits}
+Prefix sums \texttt{c} and the \texttt{sum} result use \texttt{int}; promote both for large totals. Tests used small values. Initialize each object once: \texttt{init} does not clear old vectors. Do not copy the owning raw pointers (double deletion). Require valid $k$, nonempty input, and value bounds containing every element; use wider midpoint arithmetic if \texttt{hi-lo} can overflow.

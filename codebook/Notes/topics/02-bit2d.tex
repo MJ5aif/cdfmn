@@ -1,0 +1,30 @@
+\topic{BIT 2D}{bit2d}{ds/bit2d.cpp}
+\review{green}{Checked within contract}{Randomized point-add/rectangle-sum checks and, on a separate reset instance, rectangle-add/point-query checks agreed with a naive grid.}
+\subsection*{What it does}
+Extends Fenwick partial sums to a grid. The normal mode supports adding a value to one cell and summing a rectangle. Coordinates are \textbf{1-based}; both rectangle corners are inclusive.
+\subsection*{Complexity}
+Construction/reset \Oof{nm}; point addition, prefix query, and rectangle sum \Oof{\log n\log m}. A rectangle update performs four point updates and has the same asymptotic cost. Dense memory is \Oof{nm}, even if you update few cells.
+\subsection*{Declare and use}
+\begin{lstlisting}
+BIT2D<long long> bit(3, 4);
+bit.update(1, 2, 5);
+bit.update(3, 4, 7);
+long long all = bit.query(1, 1, 3, 4);  // 12
+long long corner = bit.query(1, 1, 2, 3); // 5
+bit.reset();
+\end{lstlisting}
+\subsection*{Contest workflow and example}
+For point assignments, save a separate grid and add the difference. Translate 0-based input coordinates by $+1$ at the boundary of your solution. Select the mode \emph{before} inserting data.
+\worked{Adding $5$ at $(1,2)$ and $7$ at $(3,4)$ gives full-grid sum $12$. The rectangle $[1,1]$ to $[2,3]$ contains only the first update, so its sum is $5$.}
+For a different problem, use a fresh difference-mode tree:
+\begin{lstlisting}
+BIT2D<long long> diff(3, 4);
+diff.range_update(1, 2, 3, 4, 6);
+long long value = diff.query(2, 3); // 6, point value
+// diff.query(x1,y1,x2,y2) is NOT an original-grid
+// rectangle sum after difference-mode updates.
+\end{lstlisting}
+\subsection*{When to choose it}
+Mutable grid sums, weighted points on a bounded grid, dynamic rectangle counts, or rectangle additions with point queries. For static sums, a 2D prefix sum is faster and simpler. For huge sparse coordinates, this dense allocation is unsuitable.
+\subsection*{Source-specific review}
+Never call \texttt{update} with coordinate $0$: its low-bit step becomes zero and the loop cannot advance. Values and all partial sums must fit the chosen \texttt{T}. One such BIT cannot simultaneously provide general rectangle additions \emph{and} rectangle sums; that requires a different construction, typically four weighted 2D BITs.

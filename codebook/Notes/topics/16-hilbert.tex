@@ -1,0 +1,30 @@
+\topic{Hilbert Curve Ordering}{hilbert}{ds/hilbert_curve.cpp}
+\review{amber}{Checked within coordinate bounds}{Complete grids for $K=1$ through $7$ produced unique orders and edge-adjacent consecutive cells. The stored source defaults to \texttt{K=17}.}
+\subsection*{What it does}
+Maps a point $(x,y)$ into a one-dimensional Hilbert order. Nearby points tend to stay close in that ordering. For Mo queries, use the two interval endpoints as coordinates, then sort queries by this key. It changes the processing order, not the statistic itself.
+\subsection*{Complexity}
+Each key takes \Oof{K} time and \Oof{1} working space. Computing $q$ keys and sorting them takes \Oof{qK+q\log q}, with \Oof{q} storage in the query list. It is a locality heuristic; it is not a blanket proof that every Mo instance becomes faster or has a better worst-case bound.
+\subsection*{Declare and use}
+\begin{lstlisting}
+// Choose K so that every coordinate is < 2^K.
+K = 18; // handles coordinates 0..262143
+struct Query { int l, r, id; uint64_t ord; };
+vector<Query> queries;
+queries.push_back({l, r, id, hilbertOrder(l, r)});
+sort(queries.begin(), queries.end(), [](auto& a, auto& b) {
+  return a.ord < b.ord;
+});
+// Process the sorted intervals with your own add/remove logic.
+\end{lstlisting}
+\subsection*{Teaching example: a complete 4 by 4 grid}
+\begin{center}
+\begin{tikzpicture}[x=0.85cm,y=0.85cm]
+ \draw[step=1,navy!10] (-.45,-.45) grid (3.45,3.45);
+ \draw[teal,line width=1.5pt] (0,0)--(0,1)--(1,1)--(1,0)--(2,0)--(3,0)--(3,1)--(2,1)--(2,2)--(3,2)--(3,3)--(2,3)--(1,3)--(1,2)--(0,2)--(0,3);
+ \foreach \x/\y/\v in {0/0/0,0/1/1,1/1/2,1/0/3,2/0/4,3/0/5,3/1/6,2/1/7,2/2/8,3/2/9,3/3/10,2/3/11,1/3/12,1/2/13,0/2/14,0/3/15}
+  \node[fill=white,circle,inner sep=2pt,font=\scriptsize\sffamily,text=navy] at (\x,\y) {\v};
+\end{tikzpicture}
+\end{center}
+The labels are this implementation's orders for $K=2$. Consecutive labels share a grid edge. A query point is still an interval endpoint pair; you do not traverse every point of this grid in a Mo implementation.
+\subsection*{When to choose it and source limits}
+Useful as an alternative to block sorting for offline range queries where pointer movement dominates. With \texttt{K=17}, coordinates must be below $131072$; a 200000-element endpoint domain needs a larger $K$. Use a 64-bit key. For the source's signed \texttt{int} shifts, keep $1\le K\le30$; larger coordinate widths need wider shift expressions and a fresh review.

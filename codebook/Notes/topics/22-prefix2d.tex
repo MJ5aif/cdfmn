@@ -1,0 +1,25 @@
+\topic{Prefix Sum 2D}{prefix2d}{ds/pref_sum_2D.cpp}
+\review{green}{Checked within contract}{Every rectangle of a small signed grid agreed with direct summation. Build input is a normal 0-based matrix; query corners are 1-based and inclusive.}
+\subsection*{What it does}
+Stores the sum of the top-left rectangle ending at every cell. A target rectangle is obtained by taking one large prefix, subtracting the two unwanted strips, and restoring the corner subtracted twice.
+\subsection*{Complexity}
+Build \Oof{nm}; each rectangle query \Oof{1}; extra storage \Oof{nm}. This is static: a later change to the input matrix does not update the prefix table.
+\subsection*{Declare and use}
+\begin{lstlisting}
+vector<vector<long long>> a = {{1,2,3},{4,5,6}};
+PrefixSum2D<long long> ps;
+ps.build(a);
+long long answer = ps.query(1,2,2,3); // 2+3+5+6 = 16
+long long all = ps.query(1,1,2,3);    // 21
+\end{lstlisting}
+\subsection*{Contest workflow and numerical example}
+The formula for inclusive corners $(r_1,c_1)$ and $(r_2,c_2)$ is
+\[
+ S=P[r_2][c_2]-P[r_1-1][c_2]-P[r_2][c_1-1]+P[r_1-1][c_1-1].
+\]
+\worked{For the displayed matrix, $P[2][3]=21$, $P[0][3]=0$, $P[2][1]=5$, and $P[0][1]=0$. Therefore the right two columns sum to $21-0-5+0=16$.}
+For a count query, fill cells with 1 for an event/property and 0 otherwise. For several categories, build one prefix table per category only if the memory budget allows it.
+\subsection*{When to choose it}
+Static submatrix sums, counting marked cells, sliding-window scores, or repeated rectangle checks inside a binary search. Prefer it over BIT2D when there are no online changes.
+\subsection*{Source-specific review}
+The matrix must be nonempty and rectangular; \texttt{build} directly accesses \texttt{a[0]}. Choose \texttt{long long} when a rectangle total can exceed \texttt{int}. The \texttt{combine} member is unused: changing it does not turn the inclusion-exclusion formula into a minimum or GCD structure. Build and query indexing intentionally differ by one.

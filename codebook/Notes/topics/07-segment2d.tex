@@ -1,0 +1,23 @@
+\topic{Segment Tree 2D}{segment2d}{ds/segtree_2D.cpp}
+\review{rose}{Repair / restrict before use}{The file starts with live usage statements before the struct definition. Move them into your solution after the struct. Its maximum query also uses $0$ as the disjoint identity, which is wrong for negative values.}
+\subsection*{What it does}
+A segment tree over rows, with another segment tree over columns at each row node. This particular file performs \textbf{point assignments} and inclusive \textbf{rectangle maxima}. It is not a sum tree without further changes.
+\subsection*{Complexity}
+Construction allocates \Oof{nm} cells; update and rectangle maximum take \Oof{\log n\log m}. Storage is a dense \texttt{(4*n)*(4*m)} array of \texttt{long long}: about $128nm$ bytes plus vector overhead. At $1000\times1000$, that is about 128 MB before the rest of the solution.
+\subsection*{Required repair and declaration}
+Keep the \texttt{struct ST2D} definition before its usage. For arbitrary signed maxima, change both disjoint-query \texttt{return 0;} statements to \texttt{return LLONG\_MIN;}. Keep the default cell values at zero if an untouched grid cell is supposed to be zero.
+\begin{lstlisting}
+ST2D st(3, 4);               // rows 1..3, columns 1..4
+st.upd(1, 1, 3, 2, 3, 9);   // assign cell (2,3) = 9
+st.upd(1, 1, 3, 2, 3, -5);  // replace it with -5
+long long one = st.query(1, 1, 3, 2, 2, 3, 3); // -5
+long long box = st.query(1, 1, 3, 1, 3, 1, 4); // 0
+// query(root, row_lo, row_hi, x1, x2, y1, y2)
+\end{lstlisting}
+\subsection*{Contest example and reproduced failure}
+\worked{Fill every cell of a $2\times2$ grid with $-5$. A one-cell maximum should be $-5$. The original query returns $0$, because an out-of-range recursive branch contributes zero. The repaired negative identity makes the result $-5$.}
+The second result in the usage example is legitimately zero: many cells in that larger rectangle were never assigned and still contain zero. Do not confuse an initial value with the identity of an empty query.
+\subsection*{When to choose it}
+Online point changes with rectangle maxima/minima on a modest dense grid. For sums, use a 2D BIT; for static sums, use prefix sums. For huge sparse coordinates, dense $16nm$ storage is usually a poor choice.
+\subsection*{Source-specific review}
+After removing only the usage preamble, the tests reproduced the negative-value wrong answer. After changing the two identities, random signed assignments and rectangle maxima agreed with a naive grid. Changing \texttt{combine} to addition would also require restoring the sum identity and confirming update semantics; that variant was not checked here.

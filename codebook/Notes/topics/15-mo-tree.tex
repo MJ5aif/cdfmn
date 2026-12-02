@@ -1,0 +1,32 @@
+\topic{Mo's Algorithm on Trees}{mo-tree}{ds/mos_on_trees.cpp}
+\review{muted}{Complete first}{The Euler-interval conversion and optional LCA toggle are present. The statistic update in \texttt{toggle} is empty, and Euler-tour/LCA preprocessing is external.}
+\subsection*{What it does}
+Turns path queries on a \emph{fixed tree} into offline intervals of a double Euler tour. Every vertex occurs at entry and exit. Toggling its parity makes it active exactly when it belongs to the represented path; sometimes the LCA is added temporarily.
+\subsection*{Complexity}
+The Euler array has length $2n$. With constant-time toggles and $B\approx\sqrt{2n}$, Mo movement is \Oof{qB+(2n)^2/B}, plus \Oof{q\log q} sorting. Euler construction is \Oof{n}; an external binary-lifting LCA setup adds \Oof{n\log n} build and \Oof{q\log n} preprocessing queries. State uses \Oof{n+q+V}, plus the LCA table if used.
+\subsection*{Complete the toggle: distinct colors}
+Use compressed color IDs \texttt{a[node]} and fill the method's branches:
+\begin{lstlisting}
+void toggle(int node, const vector<int>& a) {
+  if (vis[node]) {
+    if (--cnt[a[node]] == 0) --res;
+  } else {
+    if (cnt[a[node]]++ == 0) ++res;
+  }
+  vis[node] = !vis[node];
+}
+\end{lstlisting}
+\subsection*{Declare and use after preprocessing}
+\begin{lstlisting}
+// tour is 0-based and contains every node twice.
+// st[u] = entry position; en[u] = exit position.
+MO_Tree mo(n, q);
+int w = lca(u, v); // supplied by your LCA routine
+mo.add_query(u, v, id, w, st, en);
+mo.get_ans(color, tour);
+int distinct_colors = mo.ans[id];
+\end{lstlisting}
+\subsection*{Contest example}
+\worked{Tree edges are $(1,2),(1,3),(2,4)$; node colors are 1:R, 2:B, 3:R, 4:G. Path $4\to3$ is $4,2,1,3$, with colors G, B, R, R: three distinct colors. Its LCA is 1. The completed toggle was checked against naive vertex paths on a random tree.}
+\subsection*{When to choose it and traps}
+Static path distinct counts or difficult path-frequency statistics. Plain path sums usually have simpler LCA/HLD solutions. Use a \emph{double} Euler tour: a one-entry DFS order alone is not compatible. The source starts its current tour interval at $[0,-1]$, but node IDs in its state are naturally 1-based. Do not confuse tour positions with vertex IDs or include the extra LCA permanently.

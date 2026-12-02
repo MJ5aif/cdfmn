@@ -1,0 +1,26 @@
+\topic{Prefix Sum 3D}{prefix3d}{ds/pref_sum_3D.cpp}
+\review{green}{Checked within contract}{All cuboids in a small signed 3D array agreed with direct summation. Query coordinates are 1-based; all six faces are inclusive.}
+\subsection*{What it does}
+Generalizes prefix sums to a rectangular volume. Each table entry contains the sum from $(1,1,1)$ through $(x,y,z)$. A cuboid uses eight prefix corners with alternating inclusion-exclusion signs.
+\subsection*{Complexity}
+Build and extra storage \Oof{XYZ}; each cuboid query \Oof{1}, using eight terms. With \texttt{long long}, the padded data alone uses approximately $8(X+1)(Y+1)(Z+1)$ bytes, plus nested-vector overhead. Check this product before allocating.
+\subsection*{Declare and use}
+\begin{lstlisting}
+vector<vector<vector<long long>>> a(
+  2, vector<vector<long long>>(2, vector<long long>(2)));
+long long v=1;
+for (int x=0; x<2; ++x)
+  for (int y=0; y<2; ++y)
+    for (int z=0; z<2; ++z) a[x][y][z]=v++;
+PrefixSum3D<long long> ps;
+ps.build(a);
+long long whole = ps.query(1,1,1, 2,2,2); // 36
+long long slab = ps.query(1,2,1, 2,2,2);  // 22
+\end{lstlisting}
+\subsection*{Contest example}
+\worked{The two $x$-layers are $\bigl[\begin{smallmatrix}1&2\\3&4\end{smallmatrix}\bigr]$ and $\bigl[\begin{smallmatrix}5&6\\7&8\end{smallmatrix}\bigr]$. The slab with $y=2$ contains $3,4,7,8$, whose sum is $22$. The whole cube sums to $1+\cdots+8=36$.}
+Think of the formula as removing the three lower-side slabs, restoring their three pairwise intersections, then removing the triple intersection. The source implements those eight signs correctly in the checked snapshot.
+\subsection*{When to choose it}
+Static voxel/volume counts, repeated cuboid sum constraints, maximum subvolume reductions with a small dimension, and 3D occupancy queries. Sparse point data or large coordinate ranges usually call for compression or an offline approach instead of a dense cube.
+\subsection*{Source-specific review}
+All three dimensions must be nonzero, with consistent row/plane sizes. Build input is 0-based; query coordinates are 1-based. Values, all prefixes, and the inclusion-exclusion arithmetic must fit \texttt{T}. Like the 2D version, its unused \texttt{combine} does not make it a generic associative aggregate.

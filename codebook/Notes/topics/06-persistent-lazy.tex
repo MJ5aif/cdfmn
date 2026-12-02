@@ -1,0 +1,27 @@
+\topic{Persistent Lazy Propagation}{persistent-lazy}{ds/persistent_lazy_propagation.cpp}
+\review{rose}{Repair before use}{The source declares a six-argument \texttt{query} and another seven-argument \texttt{query} whose last argument defaults to zero. A six-argument call is ambiguous, including recursive calls inside the first overload. This compile failure was reproduced.}
+\subsection*{What it does}
+Intended to preserve old range-add/range-sum states. Updates copy nodes before changing them. A non-propagating read can carry ancestor lazy tags as a parameter, avoiding node allocation during queries.
+\subsection*{Minimal checked repair}
+Delete the entire first \emph{propagating} query overload. Keep the second, non-propagating query, and pass the carry explicitly in contest calls. Supply the external \texttt{ll} alias and a compile-time \texttt{N} before the snippet. The tests made only that overload repair and supplied a small pool constant.
+\subsection*{Complexity}
+Zero-tree build \Oof{n}; range update and query \Oof{\log n}; used nodes \Oof{n+u\log n}. This implementation physically allocates \texttt{250*N} nodes up front, so its allocated memory is determined by that constant, not by actual usage. Queries in the repaired non-propagating version allocate no nodes.
+\subsection*{Declare and use after repair}
+\begin{lstlisting}
+using ll = long long;
+const int N = 1000;        // small example; derive real pool capacity
+// Paste the repaired PST snippet here.
+static PST st;            // large object: not on the stack
+vector<int> root(3);
+root[0] = st.build(0, 3);
+root[1] = st.upd(root[0], 0, 3, 1, 3, 4);
+root[2] = st.upd(root[0], 0, 3, 0, 0, 7);
+ll a = st.query(root[1], 0, 3, 0, 3, 0); // 12
+ll b = st.query(root[2], 0, 3, 0, 3, 0); // 7
+ll old = st.query(root[0], 0, 3, 0, 3, 0); // 0
+\end{lstlisting}
+\subsection*{Contest example and use cases}
+\worked{All four cells initially contain zero. One history adds $4$ to three cells, totaling $12$. A separate history from version 0 adds $7$ to one cell. The original version remains zero.}
+Useful for historical interval additions, versioned balances, and offline interval-activity processing when a persistent range-add engine fits the problem.
+\subsection*{Source-specific review}
+The pool has no capacity check. A node is typically 24 bytes here: \texttt{250*100000} nodes alone take about 600 MB (decimal), before other data. Derive a realistic bound instead of blindly copying \texttt{N}. Keep roots separate from version numbers: this struct returns raw root node IDs. Rename the type if also using the other \texttt{PST} snippet.

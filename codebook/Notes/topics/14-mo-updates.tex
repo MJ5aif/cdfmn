@@ -1,0 +1,28 @@
+\topic{Mo's Algorithm with Updates}{mo-updates}{ds/mos_with_updates.cpp}
+\review{muted}{Complete first}{The 3D movement framework is present. Initial array contents and add/delete behavior are not supplied. The checked teaching completion maintains a range sum.}
+\subsection*{What it does}
+Adds a time coordinate to offline Mo queries. Besides moving left/right boundaries, it applies or undoes assignments until the maintained array matches the query's time. An update must record both its previous and new value.
+\subsection*{Complexity}
+For $n,q,u$ of comparable order and constant-time local changes, the standard block choice $B\approx n^{2/3}$ gives \Oof{n^{5/3}} movement plus sorting. More generally the ordering incurs terms such as $qB+n^2/B+u(n/B)^2$. The source chooses its block size from $q$, so this balanced-size bound is not a universal guarantee. Memory is \Oof{n+q+u} plus statistic state; its array has a fixed capacity of 100005.
+\subsection*{Required completion and record format}
+Inside the struct, a simple test specialization is:
+\begin{lstlisting}
+void add(int i, int end, int L, int R) { ans += a[i]; }
+void del(int i, int end, int L, int R) { ans -= a[i]; }
+// Q entry: {left, right, number_of_updates_before_query}
+// U entry: {position, old_value, new_value}
+\end{lstlisting}
+For a distinct-count version, maintain compressed-value frequencies instead. Handle \texttt{end=-1} in any callback that distinguishes sides: \texttt{apply} passes that value when changing an element inside the current interval.
+\subsection*{Declare and use after completion}
+\begin{lstlisting}
+mos_update mo;
+mo.a[1] = 1; mo.a[2] = 2; mo.a[3] = 1;
+vector<vector<int>> U = {{2, 2, 5}};
+vector<vector<int>> Q = {{1,3,0}, {1,3,1}, {2,3,1}};
+vector<long long> answer = mo.mo(Q, U, 3); // {4,7,6}
+\end{lstlisting}
+\subsection*{Contest example and workflow}
+\worked{Start with $[1,2,1]$. The first sum is $4$. Assign position 2 to $5$; the array becomes $[1,5,1]$, so the total is $7$ and sum $[2,3]$ is $6$. Undoing must restore $2$, not the input's original value after every later update.}
+While parsing operations, maintain a working array to obtain each update's true old value. Restore the processing array to the initial state before calling \texttt{mo}. Query times count only assignments that occurred before that query.
+\subsection*{When to choose it and traps}
+Offline distinct/frequency queries interleaved with point assignments. The range-sum example teaches the interface; a BIT would be the better contest choice for sums alone. Update records and \texttt{apply}'s value parameter are \texttt{int}, despite the array being \texttt{ll}; widen them if needed. This framework changes its stored array during processing, so do not assume it is restored afterward.

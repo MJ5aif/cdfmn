@@ -1,0 +1,57 @@
+\topic{Link Cut Tree}{lct}{ds/link_cut_tree.cpp}
+\review{rose}{Repair before mixing path updates and subtree sums}{Path-only checks agreed with a graph oracle. However, \texttt{add\_path} incorrectly adds to virtual-subtree totals. The wrong answer below was reproduced.}
+\subsection*{What it does}
+Maintains a changing \emph{forest}: connect two different trees with \texttt{link}, delete an existing edge with \texttt{cut}, expose a path, and answer path sum/minimum queries. This extended source also stores virtual-child contributions for rooted subtree sums.
+\subsection*{Complexity}
+Standard splay-based operations are amortized \Oof{\log n}; memory is \Oof{n+m} when reserving $m$ extra edge nodes. A single operation or recursive \texttt{push\_all} chain need not have logarithmic worst-case depth. These bounds do not make a wrong aggregate update correct.
+\subsection*{Reproduced wrong answer}
+\begin{lstlisting}
+LCT f(4);
+for (int i = 1; i <= 4; ++i) f.set_val(i, 0);
+f.link(1,2); f.link(2,3); f.link(2,4);
+f.query_subtree_sum(2, 1); // establish this access pattern
+f.add_path(1,3,5);
+long long got = f.query_subtree_sum(2,1); // 15, wrong
+// Expected: values {1:5,2:5,3:5,4:0}; subtree {2,3,4}=10.
+\end{lstlisting}
+\begin{center}
+\begin{tikzpicture}[x=1.3cm,y=0.9cm,every node/.style={font=\sffamily\small}]
+ \node[draw=teal,fill=teal!8,circle,minimum size=8mm] (a) at (0,0) {1};
+ \node[draw=teal,fill=teal!8,circle,minimum size=8mm] (b) at (2,0) {2};
+ \node[draw=teal,fill=teal!8,circle,minimum size=8mm] (c) at (4,0) {3};
+ \node[draw=navy!40,fill=pale,circle,minimum size=8mm] (d) at (2,-1.2) {4};
+ \draw[teal,line width=1.5pt] (a)--(b)--(c);
+ \draw[navy!45] (b)--(d);
+ \node[text=teal] at (0,.65) {value 5};
+ \node[text=teal] at (2,.65) {value 5};
+ \node[text=teal] at (4,.65) {value 5};
+ \node[anchor=west,text=muted] at (2.45,-1.2) {value 0: off the updated path};
+\end{tikzpicture}
+\end{center}
+\worked{Root the tree at 1. The subtree of 2 contains nodes 2, 3, and 4, so its correct sum is $5+5+0=10$. Node 4 is a virtual branch off the exposed path and must not receive the path increment.}
+\clearpage
+\subsection*{Link Cut Tree: repair and contest usage}
+\subsection*{Required aggregate repair}
+Inside \texttt{add(x,v)}, retain the updates to \texttt{val}, \texttt{mn}, and \texttt{lazy}. Replace the aggregate-update line with:
+\begin{lstlisting}
+t[x].sum += v * t[x].sz;
+t[x].subsum += v * t[x].sz;
+// Do not add to vsum: virtual branches are off the path.
+\end{lstlisting}
+The repaired variant passed a small randomized graph oracle that mixed links, cuts, connectivity, point assignments, path additions/sums, and rooted subtree sums. This is stronger evidence than the original path-only checks, not a general proof.
+\subsection*{Declare and use after repair}
+Supply a safe \texttt{INF} definition before the snippet, initialize all real node values before linking, and use 1-based IDs:
+\begin{lstlisting}
+LCT forest(3);
+forest.set_val(1,2); forest.set_val(2,3); forest.set_val(3,4);
+forest.link(1,2); forest.link(2,3);
+long long s = forest.query_path_sum(1,3); // 9
+forest.add_path(1,3,1);                  // values 3,4,5
+auto [minimum,id] = forest.query_min(1,3); // 3, node 1
+forest.cut(2,3);
+bool joined = forest.connected(1,3);      // false
+\end{lstlisting}
+\subsection*{When to choose it and important limits}
+Online link/cut queries on forests, dynamic path aggregates, or edge-node representations for specialized dynamic-tree algorithms. A general graph with arbitrary cycles needs more than this forest structure. Guard path/subtree queries with connectivity and cut only actual edges.
+
+The constructor uses \texttt{INF} as the initial value of every node. It must exceed valid minimum candidates, including values after updates. Those sentinels still enter sums: a large \texttt{INF} can overflow aggregates even when you only ask minima. For edge-node minimum queries, vertex sentinels must exceed edge weights \emph{and} keep all maintained totals in range. For edge sums, vertex values should normally be zero, which has a different effect on minima. Do not assume one neutral vertex value solves both problems automatically.

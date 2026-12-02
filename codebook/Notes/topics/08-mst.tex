@@ -1,0 +1,25 @@
+\topic{Merge Sort Tree}{mst}{ds/mst.cpp}
+\review{green}{Checked within contract}{Static strict-less-than queries agreed with direct counting over all small intervals, including duplicates and negative values. Supply the usual \texttt{pb} and \texttt{all} macros.}
+\subsection*{What it does}
+Every segment-tree node stores its segment's values in sorted order. A query breaks an index interval into \Oof{\log n} nodes and binary-searches each sorted vector. Your \texttt{query(l,r,x)} returns the number of values \emph{strictly smaller than} $x$.
+\subsection*{Complexity}
+Build \Oof{n\log n}; query \Oof{\log^2 n}; memory \Oof{n\log n}. This version has no update method.
+\subsection*{Declare and use}
+\begin{lstlisting}
+vector<int> a = {5, 1, 5, 3, 2};
+MST<int> st(a);                   // nonempty array
+int less = st.query(1, 4, 4);      // 3: values 1,3,2
+int greater_equal = (4 - 1 + 1) - st.query(1, 4, 4); // 1
+// Indices 0..n-1; both endpoints included.
+\end{lstlisting}
+\subsection*{Contest workflow and example}
+Read the full static array, construct once, then answer queries online in any order. For $\le x$, use an upper-bound search in the stored vectors, or an equivalent safe threshold transformation. Avoid blindly passing $x+1$ if $x$ can be the largest representable integer.
+\worked{In $[5,1,5,3,2]$, index range $[1,4]$ contains $[1,5,3,2]$. Exactly three values are $<4$, one is $\ge4$, and two are $<3$. Duplicates are counted separately.}
+\subsection*{When to choose it}
+Static range threshold counts, counting points in rectangles after sorting one coordinate, or kth queries obtained by binary-searching values. If kth queries dominate, a wavelet tree or prefix-frequency PST can reduce query time.
+\subsection*{Source-specific review}
+\begin{itemize}
+ \item The constructor stores sorted vectors derived from the initial array; changing \texttt{a} afterward does not update the tree.
+ \item The return value is a count, so it is an \texttt{int} even when \texttt{T} is \texttt{long long}.
+ \item Do not construct on an empty vector: the recursive build assumes at least one element.
+\end{itemize}

@@ -1,0 +1,27 @@
+\topic{Fenwick Tree}{fenwick}{ds/fenwick.cpp}
+\review{amber}{Conditional: checked, but documentation needs correction}{Your \texttt{BIT} is 0-based, despite the codebook saying 1-indexed. Its internal tree, updates, prefix sums, and answers use \texttt{int}.}
+\subsection*{What it does}
+Stores an array through partial sums. In its usual mode, \texttt{update(i,delta)} adds to one element, \texttt{sum(r)} sums $[0,r]$, and \texttt{query(l,r)} sums the inclusive range $[l,r]$. Each cell stores a short power-of-two block; a prefix query combines only logarithmically many such blocks.
+\subsection*{Complexity}
+Constructor \Oof{n}; point addition, prefix/range query, and \texttt{lower\_bound} \Oof{\log n}; memory \Oof{n}. Building by $n$ calls to \texttt{update} costs \Oof{n\log n}.
+\subsection*{Declare and use}
+\begin{lstlisting}
+BIT bit(4);                       // valid positions: 0..3
+vector<int> a = {2, 1, 3, 2};
+for (int i = 0; i < 4; ++i) bit.update(i, a[i]);
+int total = bit.query(1, 3);       // 1 + 3 + 2 = 6
+bit.update(2, 4);                  // a[2] becomes 7
+int at_two = bit.query(2, 2);      // 7
+int p = bit.lower_bound(4);        // first prefix >= 4: index 2
+\end{lstlisting}
+\subsection*{Contest workflow and example}
+For point assignments, retain the old value and add \texttt{new-old}. For order statistics, store \emph{nonnegative} frequencies: if frequencies are $[2,1,3,2]$, prefix sums are $[2,3,6,8]$, so the fourth item is at index $2$. The selection method requires monotone prefix sums; it is not valid after arbitrary negative frequency updates.
+\worked{Start with $[2,1,3,2]$. Sum $[1,3]=1+3+2=6$. Add $4$ at index $2$: the same sum becomes $1+7+2=10$.}
+\subsection*{When to choose it}
+Dynamic sums, frequency tables, inversion counting after coordinate compression, or selecting a kth active element. Prefer it to a segment tree when the operation is additive and subtraction supplies range answers.
+\subsection*{Source-specific review}
+\begin{itemize}
+ \item The three-argument \texttt{update(l,r,v)} is a \emph{different mode}: it stores a difference array. Then \texttt{sum(i)} is the value at $i$; \texttt{query(l,r)} is not the sum of the original interval. Use a separate instance for this mode.
+ \item \texttt{lower\_bound(k)} returns $n$ if no prefix reaches $k$, and $0$ for $k\le0$. Construct with $n>0$ before calling it.
+ \item Widen \texttt{bit}, update arguments, local accumulator, and return types for large sums. A \texttt{long long} variable receiving an already-overflowed \texttt{int} answer does not repair it.
+\end{itemize}
