@@ -1,0 +1,85 @@
+\topic{Berlekamp--Massey and kth-term evaluation}{recurrence}{numerical/berlekamp_messey.cpp}
+\review{rose}{Guard inputs; supply the dependency}{The file needs \texttt{modint<mod>}; your existing \texttt{templates/mod.cpp} supplies it. With that dependency, targeted recurrence tests pass. Empty inference input fails a bounds assertion; \texttt{k=LLONG\_MAX} overflows inside the evaluator.}
+\subsection*{What it does}
+Berlekamp--Massey finds a shortest linear recurrence consistent with a supplied finite sequence over a field. It returns coefficients in this order:
+\[
+ S_i=\mathrm{tr}[0]S_{i-1}+\mathrm{tr}[1]S_{i-2}
+       +\cdots+\mathrm{tr}[d-1]S_{i-d}.
+\]
+\texttt{LinearRecurrence} then computes a zero-based term $S_k$ using the initial $d$ values and those coefficients. It exponentiates a polynomial while reducing by the recurrence, avoiding a $d\times d$ matrix.
+
+\subsection*{Declare and use your actual interfaces}
+Paste your existing \texttt{templates/mod.cpp} before the Numerical snippet, and define the modulus before its \texttt{using mint} line. The dependency is retained in the library even though it was removed from the printed codebook.
+\begin{lstlisting}
+constexpr unsigned mod = 998244353;
+// Paste templates/mod.cpp here.
+// Paste numerical/berlekamp_messey.cpp here.
+
+vector<mint> samples = {0,1,1,2,3,5,8,13};
+auto tr = BerlekampMassey(samples); // {1,1}
+vector<mint> initial(samples.begin(), samples.begin()+tr.size());
+mint answer = LinearRecurrence(initial, tr, 10);
+cout << answer.v; // 55
+\end{lstlisting}
+The evaluator asserts \texttt{initial.size()==tr.size()}. Do not pass the entire longer sample vector. Both parameters are non-const lvalue references: declare vectors rather than trying to pass temporary initializer lists. Read a residue using your modular type's public member \texttt{v}.
+
+\subsection*{Complexity}
+For $T$ samples, inference costs \Oof{T^2+T\log p} time with your Fermat-inverse modular type and \Oof{T} working memory. Each nonzero discrepancy can call a modular inverse. With fixed prime $p$, this is conventionally described as quadratic in $T$.
+
+For order $d$, term evaluation costs \Oof{d^2\log(k+1)} time and \Oof{d} extra memory; $k<d$ returns directly. An empty order returns zero, which is appropriate for the all-zero recurrence.
+
+\clearpage\subsection*{Recurrences: a worked example and safe inference}
+\worked{Let $S_0=0$, $S_1=1$, and $S_i=S_{i-1}+2S_{i-2}$. Then $S_2=1+2\cdot0=1$, $S_3=1+2\cdot1=3$, $S_4=3+2\cdot1=5$, $S_5=5+2\cdot3=11$, and $S_6=11+2\cdot5=21$. Inference on $[0,1,1,3,5,11]$ gives $[1,2]$. Pass initial values $[0,1]$ to evaluate the recurrence.}
+
+\subsection*{When is inference justified?}
+If the true sequence has a homogeneous linear recurrence of known order at most $D$ over the chosen field, $2D$ consecutive initial terms suffice for Berlekamp--Massey recovery of a recurrence for that sequence. A shorter output order inferred from a small prefix does not itself establish such a bound.
+
+Generate additional terms beyond the inference prefix and verify the predicted continuation. This catches many errors but is still evidence, not a proof. A sequence that is zero in every observed position may become nonzero later if no recurrence bound has been established.
+
+\subsection*{Contest problem types}
+\begin{itemize}
+ \item Count length-$k$ walks or automaton strings when the underlying finite-state process implies a bounded linear recurrence over a field.
+ \item Extrapolate a counting DP for enormous $k$ after generating enough initial terms and proving an order bound.
+ \item Evaluate a known recurrence directly: skip inference if the transition coefficients are already given.
+\end{itemize}
+For a tiny fixed order, fast doubling or a small matrix may be simpler. BM does not justify guessing an arbitrary numerical sequence from a handful of terms.
+
+\subsection*{Field assumptions and limits}
+The supplied modular inverse computes $x^{p-2}$ and asserts $x\ne0$. Use a prime modulus; a composite modulus may have noninvertible discrepancies and invalid Fermat inverses. The original coefficient arithmetic was tested with your existing modular type at $p=998244353$.
+
+The evaluator only accepts nonnegative signed 64-bit $k$, and its initial \texttt{++k} means $k$ must be at most \texttt{LLONG\_MAX-1}. Its original code does not enforce either boundary. Negative $k$ can index before the initial vector.
+
+\subsection*{Checks performed}
+With the repository dependency supplied, Fibonacci terms through index 1000 and 96 generated recurrences of orders 1--8 matched independently generated continuations. Inference used only the first $2D$ terms of each generated recurrence and checked through index 99. All-zero inference and empty-order evaluation were checked separately. Empty input and the maximum signed index reproduced distinct runtime failures.
+
+\clearpage\subsection*{Recurrences: minimal guards and submit workflow}
+\subsection*{Two small guard repairs shown for review}
+These are suggested changes, not edits to your source. At the start of \texttt{BerlekampMassey}, before indexing the two coefficient vectors, add:
+\begin{lstlisting}
+if (S.empty()) return {};
+\end{lstlisting}
+At the start of \texttt{LinearRecurrence}, validate the caller's term index before the existing logic:
+\begin{lstlisting}
+assert(k >= 0 && k < LLONG_MAX);
+\end{lstlisting}
+This assert documents the allowed index range and catches invalid calls in a checked build. It does not extend the evaluator to the maximum signed index or replace validation when assertions are disabled. The companion checks test the original failures, not a modified evaluator body.
+
+\subsection*{A contest workflow that avoids accidental overfitting}
+\begin{enumerate}
+ \item Derive an order bound $D$ from the problem, such as the dimension of a linear transition system over the field.
+ \item Generate at least $2D$ samples with a trusted direct method, and keep additional terms for validation.
+ \item Infer \texttt{tr} only from the training prefix. Let its returned length be $d$.
+ \item Extract exactly the first $d$ initial terms. Verify held-out predictions using the same zero-based indexing.
+ \item Validate $k$, modulus, residue representation, and vector lengths before evaluating the contest query.
+\end{enumerate}
+
+\subsection*{Direct use when the recurrence is already known}
+\begin{lstlisting}
+vector<mint> initial = {0, 1};
+vector<mint> tr = {1, 2};
+long long k = 6;
+cout << LinearRecurrence(initial, tr, k).v; // 21
+\end{lstlisting}
+No samples or inference call are needed here. The first coefficient multiplies the most recent term; swapping coefficient order silently changes the sequence.
+
+\review{amber}{Review boundary}{Small generated tests do not prove an order bound for a new problem. The source dependency and arithmetic model must remain consistent if you change the modulus or modular type.}

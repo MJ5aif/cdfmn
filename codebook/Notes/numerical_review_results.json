@@ -1,0 +1,158 @@
+{
+  "source_commit": "a5acad6dc854e37164d1c8e22f918052503454d0",
+  "compiler": "g++-15 (Homebrew GCC 15.2.0) 15.2.0",
+  "source_sha256": {
+    "code_library/numerical/berlekamp_messey.cpp": "d8f2726721ccb7576f8a18f5e3905f136e00a36ba87dbb65e1c62a3665326197",
+    "code_library/numerical/fft.cpp": "ac6e19b994db78e9a9ee74016cff8387093811e525422960e35f30bd03f40ce6",
+    "code_library/numerical/fwht.cpp": "244779d7d5cc5965b28b2bdae291bbacbebb276d3158b30359f42f38e011db88",
+    "code_library/numerical/gcd_lcm_convolution.cpp": "550b444c2ffbe54f6363b0679333d5d3cbebf49efa852368c64b1c33b129d511",
+    "code_library/numerical/ntt.cpp": "a9c376f0d31c45b1b40142c45e541f2e0010e0b261453da062d292c64bb04507",
+    "code_library/templates/mod.cpp": "00f01b82898c67a1468a722a001c609e22fa0992f9ec0476a959a1349b47da03"
+  },
+  "tests": [
+    {
+      "name": "FFT signed convolution / empty / singleton / unbalanced",
+      "source": "fft.cpp",
+      "adaptation": null,
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "180 signed products agree with quadratic multiplication"
+    },
+    {
+      "name": "FFT complex forward sign and inverse",
+      "source": "fft.cpp",
+      "adaptation": null,
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "forward uses negative exponent; inverse restores complex input"
+    },
+    {
+      "name": "FFT precision limit reproduced",
+      "source": "fft.cpp",
+      "adaptation": null,
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "2^53+1 times 1 returns 2^53: not exact int64 multiplication"
+    },
+    {
+      "name": "NTT unfinished helpers compile failure",
+      "source": "ntt.cpp",
+      "adaptation": null,
+      "ok": true,
+      "outcome": "expected compile failure reproduced",
+      "detail": "<temporary>/check.cpp:4:43: error: no return statement in 'constexpr' function returning non-void\n<temporary>/check.cpp:6:38: error: no return statement in 'constexpr' function returning non-void"
+    },
+    {
+      "name": "NTT completed helpers: products, squares, round trips",
+      "source": "ntt.cpp",
+      "adaptation": "ntt_helpers",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "140 products plus transform round trips pass after helper completion"
+    },
+    {
+      "name": "NTT rejects unsupported power-of-two length",
+      "source": "ntt.cpp",
+      "adaptation": "ntt_helpers",
+      "ok": true,
+      "outcome": "expected runtime failure reproduced",
+      "detail": "Assertion failed: (n > 0 && (MOD - 1) % n == 0), function init, file check.cpp, line 22.\n"
+    },
+    {
+      "name": "FWHT AND convolution",
+      "source": "fwht.cpp",
+      "adaptation": null,
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "96 signed convolutions and inverse round trips agree with pair enumeration"
+    },
+    {
+      "name": "FWHT OR convolution",
+      "source": "fwht.cpp",
+      "adaptation": "or",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "96 signed convolutions and inverse round trips agree with pair enumeration"
+    },
+    {
+      "name": "FWHT XOR convolution",
+      "source": "fwht.cpp",
+      "adaptation": "xor",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "96 signed convolutions and inverse round trips agree with pair enumeration"
+    },
+    {
+      "name": "FWHT original int overflow",
+      "source": "fwht.cpp",
+      "adaptation": null,
+      "ok": true,
+      "outcome": "expected runtime failure reproduced",
+      "detail": "arithmetic trap: process terminated with signal 6"
+    },
+    {
+      "name": "GCD convolution original",
+      "source": "gcd_lcm_convolution.cpp",
+      "adaptation": null,
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "75 dense products and inverse round trips agree on indices 1..V"
+    },
+    {
+      "name": "LCM convolution selected alternative",
+      "source": "gcd_lcm_convolution.cpp",
+      "adaptation": "lcm",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "75 dense products and inverse round trips agree on indices 1..V"
+    },
+    {
+      "name": "GCD index zero is not a supported value",
+      "source": "gcd_lcm_convolution.cpp",
+      "adaptation": null,
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "c[0] is copied from a, not 6; index zero is a dummy slot"
+    },
+    {
+      "name": "GCD convolution original int overflow",
+      "source": "gcd_lcm_convolution.cpp",
+      "adaptation": null,
+      "ok": true,
+      "outcome": "expected runtime failure reproduced",
+      "detail": "arithmetic trap: process terminated with signal 6"
+    },
+    {
+      "name": "BM missing modular arithmetic dependency",
+      "source": "berlekamp_messey.cpp",
+      "adaptation": null,
+      "ok": true,
+      "outcome": "expected compile failure reproduced",
+      "detail": "<temporary>/check.cpp:4:14: error: 'modint' does not name a type; did you mean 'mode_t'?\n<temporary>/check.cpp:6:8: error: 'mint' was not declared in this scope; did you mean 'rint'?\n<temporary>/check.cpp:6:12: error: template argument 1 is invalid\n<temporary>/check.cpp:6:12: error: template argument 2 is invalid\n<temporary>/check.cpp:6:37: error: 'mint' was not declared in this scope; did you mean 'rint'?\n<temporary>/check.cpp:6:41: error: template argument 1 is invalid\n<temporary>/check.cpp:6:41: error: template argument 2 is invalid\n<temporary>/check.cpp:7:18: error: request for member 'size' in 'S', which is of non-class type 'int'\n<temporary>/check.cpp:8:10: error: 'mint' was not declared in this scope; did you mean 'rint'?\n<temporary>/check.cpp:8:14: error: template argument 1 is invalid\n<temporary>/c"
+    },
+    {
+      "name": "BM and kth term with repository modint",
+      "source": "berlekamp_messey.cpp",
+      "adaptation": "modint",
+      "ok": true,
+      "outcome": "check passed",
+      "detail": "Fibonacci through 1000, 96 generated recurrences with held-out terms, all-zero sequence"
+    },
+    {
+      "name": "BM empty input bounds failure",
+      "source": "berlekamp_messey.cpp",
+      "adaptation": "modint",
+      "ok": true,
+      "outcome": "expected runtime failure reproduced",
+      "detail": "/opt/homebrew/Cellar/gcc/15.2.0/include/c++/15/bits/stl_vector.h:1263: std::vector<_Tp, _Alloc>::reference std::vector<_Tp, _Alloc>::operator[](size_type) [with _Tp = modint<998244353>; _Alloc = std::allocator<modint<998244353> >; reference = modint<998244353>&; size_type = long unsigned int]: Assertion '__n < this->size()' failed.\n"
+    },
+    {
+      "name": "Linear recurrence LLONG_MAX increment overflow",
+      "source": "berlekamp_messey.cpp",
+      "adaptation": "modint",
+      "ok": true,
+      "outcome": "expected runtime failure reproduced",
+      "detail": "arithmetic trap: process terminated with signal 6"
+    }
+  ]
+}

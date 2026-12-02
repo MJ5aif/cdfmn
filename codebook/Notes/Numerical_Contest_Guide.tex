@@ -1,0 +1,190 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=19mm,top=20mm,bottom=21mm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmonofont{JetBrainsMonoNerdFontMono}[
+ Path=../fonts/JetBrainsMono/,Extension=.ttf,
+ UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic,
+ Scale=0.87,Ligatures=NoCommon,RawFeature=-calt]
+\usepackage[table]{xcolor}
+\definecolor{navy}{HTML}{16334B}
+\definecolor{teal}{HTML}{087F8C}
+\definecolor{green}{HTML}{17634A}
+\definecolor{amber}{HTML}{98620A}
+\definecolor{rose}{HTML}{AA3043}
+\definecolor{muted}{HTML}{526678}
+\definecolor{pale}{HTML}{F3F6FA}
+\usepackage{amsmath,amssymb,booktabs,longtable,tabularx,array}
+\usepackage{enumitem,listings,titlesec,fancyhdr,tikz,tocloft}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[unicode,colorlinks=true,linkcolor=navy,urlcolor=teal,bookmarksnumbered=true]{hyperref}
+\hypersetup{pdftitle={Numerical Algorithms: Contest Guide and Code Review},pdfauthor={code dont f4il me now},pdfsubject={Review of five numerical topics at a5acad6}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1.035}
+\setlist[itemize]{leftmargin=1.3em,itemsep=2pt,topsep=3pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.5em,itemsep=2pt,topsep=3pt,parsep=0pt}
+\titleformat{\section}{\sffamily\Large\bfseries\color{navy}}{\thesection}{0.65em}{}
+\titleformat{\subsection}{\sffamily\normalsize\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{9pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\setlength{\cftbeforesecskip}{2pt}
+\setlength{\cftbeforetoctitleskip}{0pt}
+\setlength{\cftaftertoctitleskip}{12pt}
+\renewcommand{\cfttoctitlefont}{\sffamily\Large\bfseries\color{navy}}
+\renewcommand{\cftsecfont}{\sffamily\small}
+\renewcommand{\cftsecpagefont}{\sffamily\small\bfseries}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{muted}NUMERICAL ALGORITHMS\quad /\quad CONTEST GUIDE}
+\fancyhead[R]{\sffamily\footnotesize\color{muted}SOURCE: a5acad6}
+\fancyfoot[L]{\sffamily\scriptsize\color{muted}Checked examples, explicit contracts, practical choices}
+\fancyfoot[R]{\sffamily\small\color{navy}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0pt}
+\lstset{language=C++,basicstyle=\ttfamily\footnotesize,keywordstyle=\color{navy}\bfseries,
+ commentstyle=\color{green}\itshape,stringstyle=\color{rose},backgroundcolor=\color{pale},
+ frame=single,rulecolor=\color{navy!15},framesep=6pt,xleftmargin=6pt,xrightmargin=6pt,
+ keepspaces=true,columns=fullflexible,breaklines=true,breakatwhitespace=false,
+ showstringspaces=false,tabsize=2,aboveskip=6pt,belowskip=5pt,upquote=true}
+\newcommand{\topic}[3]{\clearpage\section{#1}\label{topic:#2}{\footnotesize\color{muted}Your source: \href{https://github.com/MJ5aif/cdfmn/blob/a5acad6dc854e37164d1c8e22f918052503454d0/code_library/#3}{\texttt{\detokenize{#3}}}}\par}
+\newcommand{\review}[3]{\par\noindent\fcolorbox{#1!45}{#1!5}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule}\sffamily\small\textbf{\color{#1}#2}\quad #3\end{minipage}}\par}
+\newcommand{\worked}[1]{\par\noindent\fcolorbox{teal!25}{teal!4}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule}\small\textbf{\sffamily\color{teal}Teaching example.}\ #1\end{minipage}}\par}
+\newcommand{\Oof}[1]{\ensuremath{O\!\left(#1\right)}}
+\newcommand{\ready}{\textcolor{green}{\textbf{Checked}}}
+\newcommand{\bounded}{\textcolor{amber}{\textbf{Conditional}}}
+\newcommand{\repair}{\textcolor{rose}{\textbf{Repair}}}
+\newcommand{\skeleton}{\textcolor{muted}{\textbf{Complete first}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+ \fill[navy] (current page.north west) rectangle ($(current page.north east)+(0,-1.4cm)$);
+ \fill[teal] ($(current page.north west)+(0,-1.4cm)$) rectangle ($(current page.north east)+(0,-1.55cm)$);
+ \node[anchor=north west,text=white,font=\sffamily\small] at ($(current page.north west)+(1.9cm,-0.6cm)$) {code dont f4il me now\quad /\quad ICPC TEAM LIBRARY};
+\end{tikzpicture}
+\vspace*{1.6cm}
+{\sffamily\large\color{teal}A PRACTICAL COMPANION TO YOUR CODEBOOK}\par
+\vspace{0.6cm}
+{\sffamily\fontsize{35}{39}\selectfont\bfseries\color{navy}Numerical\par Algorithms}\par
+\vspace{0.3cm}
+{\sffamily\fontsize{22}{27}\selectfont\color{navy}Contest Guide\ \&\ Code Review}\par
+\vspace{0.8cm}
+{\large What the code computes. How to call it.\par
+Which convolution matches your problem.\par
+What breaks, and what must be completed.}\par
+\vspace{0.8cm}
+\begin{tikzpicture}[every node/.style={font=\sffamily\small},node distance=6mm]
+ \node[draw=teal,fill=teal!7,rounded corners,minimum width=12cm,minimum height=8mm] (a) {Pair index: $i+j$, $i\mathbin{\&}j$, $i\mathbin{|}j$, $i\oplus j$, $\gcd(i,j)$, $\mathrm{lcm}(i,j)$};
+ \node[below=of a,draw=navy!40,fill=pale,rounded corners,minimum width=12cm,minimum height=8mm] (b) {Transform $\longrightarrow$ multiply pointwise $\longrightarrow$ inverse transform};
+ \draw[-{Latex},navy] (a)--(b);
+\end{tikzpicture}
+\vspace{0.7cm}
+\review{teal}{5 topics \enspace\textbullet\enspace 18 targeted checks}{Original code, selected alternatives, and completed teaching versions are distinguished throughout.}
+\vfill
+{\sffamily\bfseries\color{navy}Reviewed source snapshot}\par
+\href{https://github.com/MJ5aif/cdfmn/tree/a5acad6dc854e37164d1c8e22f918052503454d0}{\texttt{MJ5aif/cdfmn @ a5acad6}}\par
+Active Numerical chapter order preserved\par
+Prepared 3 December 2026\par
+\vspace{0.3cm}
+{\small\color{muted}A separate reviewed snapshot. Your original library files are unchanged.}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+\tableofcontents
+\vspace{1cm}
+\review{rose}{Read the review notes before copying}{The NTT helpers are empty. Berlekamp--Massey needs the modular type from your library and rejects empty input. Integer transforms can overflow even when their mathematics is exact.}
+
+\clearpage\section*{Start here}
+\addcontentsline{toc}{section}{Start here}
+This guide covers every active entry in \texttt{codebook/chapters/numerical.tex}: FFT, NTT, FWHT, GCD/LCM convolution, and Berlekamp--Massey (including its kth-term evaluator). Removed alternatives such as FFT modulo $m$ are outside this review.
+
+\subsection*{Review dashboard}
+\begin{tabularx}{\linewidth}{@{}p{0.23\linewidth}p{0.20\linewidth}Y@{}}
+\toprule\textbf{Topic}&\textbf{Verdict}&\textbf{Main finding}\\\midrule
+FFT&\bounded&Small signed tests pass; floating rounding is not exact int64 arithmetic. Chapter prose uses an old API/sign.\\
+NTT&\skeleton&\texttt{fow} and \texttt{primitive\_root} have empty bodies; completed helpers are tested separately.\\
+FWHT&\bounded&Active AND works; OR and XOR require selecting their commented alternatives. Stored arithmetic is \texttt{int}.\\
+GCD / LCM&\bounded&Active GCD works; LCM is a commented alternative. Positive indices only; \texttt{int} overflow risk.\\
+Berlekamp--Massey&\repair&Works with your existing modular type on checked nonempty field data; empty input accesses out of bounds.\\
+\bottomrule
+\end{tabularx}
+
+\subsection*{What the checks mean}
+\texttt{numerical\_review\_checks.py} loads the pinned Git revision, records SHA-256 hashes, and runs 18 deterministic checks using GNU G++ 15.2 / C++17. Quadratic pair enumeration checks convolutions; generated recurrences are checked against terms beyond the inference prefix. Bounds assertions and \texttt{-ftrapv} reproduce selected failures. Two expected compile failures and five expected runtime failures are findings, not correctness passes. The precision-loss and unsupported-zero examples also deliberately expose limits.
+
+Only standard headers and namespace setup are universal. NTT helper completion, OR/XOR/LCM selection, and inclusion of your existing \texttt{templates/mod.cpp} are explicit adaptations in the JSON report. No library implementation was edited.
+
+\subsection*{Shared contest setup}
+\begin{lstlisting}
+#include <bits/stdc++.h>
+using namespace std;
+// Paste the required snippet below this point.
+\end{lstlisting}
+Use the judge's GNU C++17 or newer compiler. FFT's \texttt{constexpr acos} relies on GNU constant evaluation in this setup; strict portability to another compiler was not certified. The two free functions named \texttt{conv} in FWHT and GCD/LCM have identical signatures: rename them or paste only one file.
+
+\subsection*{Notation}
+$n,m$: input lengths; $P$: padded power of two; $V$: largest positive value index; $T$: sequence samples; $d$: recurrence order; $k$: zero-based requested term. Time counts machine arithmetic unless field inversion is listed separately. Products, transformed values, and temporary sums must all fit the stored type.
+
+\clearpage\section*{Choose by the pair operation}
+\addcontentsline{toc}{section}{Choose by the pair operation}
+Most convolutions count weighted pairs. Build frequency arrays so $a[i]$ is the number of ways to choose value $i$ from the first group and $b[j]$ from the second. The operation on \emph{indices} chooses the algorithm; coefficients are the weights you multiply and add.
+
+\begin{tabularx}{\linewidth}{@{}p{0.24\linewidth}p{0.28\linewidth}Y@{}}
+\toprule\textbf{Output bucket}&\textbf{Use}&\textbf{Typical problem}\\\midrule
+$i+j$&FFT or completed NTT&Pair-sum counts, polynomial products, counting DP transitions\\
+$i\mathbin{\&}j$&FWHT AND&Mask compatibility, common-feature counts\\
+$i\mathbin{|}j$&FWHT OR alternative&Union-of-features counts\\
+$i\oplus j$&FWHT XOR alternative&XOR pair frequencies, XOR random walks\\
+$\gcd(i,j)$&GCD convolution&Count pairs by exact greatest common divisor\\
+$\mathrm{lcm}(i,j)$&LCM alternative&Count positive pairs by least common multiple\\
+$S_k$ for enormous $k$&BM + LinearRecurrence&Finite-state counting with a provable linear recurrence\\
+\bottomrule
+\end{tabularx}
+\worked{For $a=[1,2]$ and $b=[3,4]$, the four pair weights are $3,4,6,8$. Addition gives $[3,10,8]$; AND gives $[13,8]$; OR gives $[3,18]$; XOR gives $[11,10]$. Their sums are all $(1+2)(3+4)=21$. Bitwise convolution needs only two buckets here; ordinary multiplication needs three.}
+
+\subsection*{Pick the arithmetic next}
+FFT approximates a real/complex transform and rounds the final integer coefficients. NTT computes exactly modulo its supported prime after its helpers are completed. FWHT and divisor transforms use exact integer additions and multiplications only until the C++ integer type overflows. None of those integer snippets currently applies a modulus.
+
+\subsection*{Padding rules are different}
+\begin{itemize}
+ \item Ordinary convolution needs $P\ge n+m-1$ so sums of indices do not wrap around. The multiplication wrappers pad automatically.
+ \item Bitwise convolution needs a common $P=2^B$ covering all masks, not $n+m-1$. FWHT's wrapper does \emph{not} pad.
+ \item Divisor convolution needs arrays of length $V+1$; index zero is a dummy. LCM outputs above $V$ are deliberately omitted.
+\end{itemize}
+
+\input{numerical-topics/01-fft}
+\input{numerical-topics/02-ntt}
+\input{numerical-topics/03-fwht}
+\input{numerical-topics/04-divisor}
+\input{numerical-topics/05-recurrence}
+
+\clearpage\appendix
+\section{Before submitting}
+\begin{enumerate}
+ \item Identify the output index operation before choosing a transform.
+ \item Check padding, equal input sizes where required, and every transform's valid domain.
+ \item Complete NTT helpers and select exactly one FWHT/divisor alternative.
+ \item Bound intermediate arithmetic. Returning a wider answer cannot repair earlier overflow.
+ \item Normalize modular inputs; confirm the prime, root, supported transform length, and inverse rules.
+ \item For recurrence inference, establish why a bounded-order recurrence exists. Hold out extra terms; a short matching prefix is insufficient.
+ \item Use empty-input guards where missing, and validate nonnegative term indices.
+ \item Compare against a quadratic implementation on small random cases after any edit.
+\end{enumerate}
+\section{Reproduce the review}
+\begin{lstlisting}[language=bash]
+# From codebook/Notes/ in this Git repository:
+python3 numerical_review_checks.py
+latexmk -xelatex -interaction=nonstopmode \
+  -outdir=/tmp/cdfmn-numerical-guide Numerical_Contest_Guide.tex
+\end{lstlisting}
+The script records source hashes, compiler identity, adaptations, and expected failures in the companion JSON report. The PDF is a reviewed snapshot; the main codebook workflow does not regenerate its explanatory prose. No maximum-size benchmark or exhaustive floating-point error proof was performed.
+\section{Primary sources and further reading}
+\begin{enumerate}
+ \item \href{https://github.com/MJ5aif/cdfmn/tree/a5acad6dc854e37164d1c8e22f918052503454d0/code_library/numerical}{Your pinned Numerical library} and \href{https://github.com/MJ5aif/cdfmn/blob/a5acad6dc854e37164d1c8e22f918052503454d0/code_library/templates/mod.cpp}{your modular type}. Interfaces and findings come from these files and the companion checks.
+ \item \href{https://atcoder.github.io/ac-library/master/document_en/convolution.html}{AtCoder Library: convolution documentation}. Background on prime-modulus convolution constraints; this is a reference, not the implementation tested here.
+ \item \href{https://github.com/kth-competitive-programming/kactl/blob/main/content/numerical/FastSubsetTransform.h}{KACTL: Fast Subset Transform}, \href{https://github.com/kth-competitive-programming/kactl/blob/main/content/numerical/BerlekampMassey.h}{Berlekamp--Massey}, and \href{https://github.com/kth-competitive-programming/kactl/blob/main/content/numerical/LinearRecurrence.h}{Linear Recurrence}. Author-maintained references for the transform choices and recurrence convention.
+\end{enumerate}
+All worked examples are added teaching examples. Reproducing a failure under a checked build does not imply a normal optimized build fails in the same way.
+\end{document}

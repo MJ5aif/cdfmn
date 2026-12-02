@@ -1,0 +1,63 @@
+\topic{GCD and LCM convolution}{divisor}{numerical/gcd_lcm_convolution.cpp}
+\review{amber}{Conditional}{The active GCD transform agrees with quadratic pair counting. LCM requires selecting the commented alternative. Arrays are dense, index zero is unsupported, and all stored coefficients are int.}
+\subsection*{What it does}
+Given weights on positive integers $1,\ldots,V$, compute one of
+\[
+ c_g=\sum_{\gcd(i,j)=g}a_i b_j,\qquad
+ c_\ell=\sum_{\mathrm{lcm}(i,j)=\ell}a_i b_j.
+\]
+For GCD, the forward transform sums weights over multiples:
+$A_d=\sum_{d\mid i}a_i$. Then $A_dB_d$ counts pairs whose gcd is a multiple of $d$, and inversion separates exact gcds.
+
+For LCM, the alternative sums over divisors: $A_d=\sum_{i\mid d}a_i$. The product counts pairs whose lcm divides $d$, and inversion separates exact lcms. The prime-factor passes implement these transforms without an explicit divisor list.
+
+\subsection*{Declare and use: active GCD version}
+\begin{lstlisting}
+int V = 6;
+vector<int> a(V+1), b(V+1); // slot 0 stays zero
+a[2] = 2; a[3] = 1;
+b[3] = 3; b[6] = 4;
+auto c = conv(a, b);
+// c[1]=6, c[2]=8, c[3]=7; other positive slots are 0
+\end{lstlisting}
+Use equal vector lengths $V+1$, choose $V\ge1$, and fill only positive indices. The wrapper copies both inputs. \texttt{FMT(a,false)} and \texttt{FMT(a,true)} transform in place.
+
+\subsection*{Select LCM explicitly}
+Replace the active GCD forward/inverse pair in \texttt{FMT} with:
+\begin{lstlisting}
+if (!inv)
+  for (int i=1; i<=n/p; i++) a[i*p] += a[i];
+else
+  for (int i=n/p; i>=1; i--) a[i*p] -= a[i];
+\end{lstlisting}
+The loop directions matter: they propagate prime powers during the forward transform and undo them during inversion. Do not run both the GCD and LCM branches on the same data.
+
+\subsection*{Complexity and memory}
+Each \texttt{FMT} rebuilds a sieve and visits \(\sum_{p\le V}\lfloor V/p\rfloor\) prime multiples: \Oof{V\log\log V} time and \Oof{V} extra memory. The wrapper calls it three times; overall bounds remain the same. Dense frequency arrays are suitable only when the value universe $V$ fits memory and time.
+
+\clearpage\subsection*{Divisor convolution: examples and boundaries}
+\worked{For the declared arrays, pair $(2,3)$ has weight $6$ and gcd $1$; $(2,6)$ has weight $8$ and gcd $2$; $(3,3)$ has weight $3$ and gcd $3$; $(3,6)$ has weight $4$ and gcd $3$. Thus $c_1=6$, $c_2=8$, $c_3=3+4=7$, totaling $21$.}
+With the LCM alternative on the same inputs, $(3,3)$ contributes $3$ to output $3$. All other listed pairs have lcm $6$ and total weight $6+8+4=18$. The result has $c_3=3$, $c_6=18$.
+
+\subsection*{LCM truncation is intentional}
+The returned vector contains only indices up to $V$. For $a_4=b_6=1$ at $V=6$, gcd convolution returns one pair at index $2$, but LCM convolution returns all zeros on positive indices because $\mathrm{lcm}(4,6)=12>6$.
+
+If the problem needs output bucket $12$, increase the universe to include it before running the transform. To capture all lcms of inputs bounded by $M$, $M^2$ is a sufficient upper bound, but it may be far too large for a dense method. Choose an approach appropriate to the actual constraints.
+
+\subsection*{Zero is not another valid bucket}
+The loops start at index $1$. Slot $0$ is neither multiplied pointwise nor transformed, so the output retains \texttt{a[0]}. The check \texttt{conv(\{2,0,0\},\{3,0,0\})} returns $2$ in slot zero, not the product $6$.
+
+If values can be zero, handle those pairs separately using $\gcd(0,x)=x$ and $\mathrm{lcm}(0,x)=0$, including the $(0,0)$ case. Such handling is not present in this snippet.
+
+\subsection*{Arithmetic and common mistakes}
+\begin{itemize}
+ \item The original int product $50000\cdot50000$ overflows even at $V=1$. Frequency totals and transformed products can be much larger than individual frequencies.
+ \item A wider solution must widen transform arrays and multiplications throughout. A modular solution must consistently normalize subtraction and use a wide intermediate for multiplication.
+ \item Equal sizes are required. The wrapper iterates across the first vector and may read past a shorter second vector.
+ \item This free \texttt{conv} conflicts with FWHT's same-signature function when pasted together.
+\end{itemize}
+
+\subsection*{When to use it and what was checked}
+Use for weighted positive pairs grouped by gcd or lcm, counting coprime pairs via $c_1$, and multiplicative counting tasks with a moderate dense universe. For one gcd/lcm query, use Euclid directly.
+
+The original GCD and selected LCM versions each passed 75 signed random dense products and forward/inverse round trips against pair enumeration. The unsupported-zero behavior and an int-overflow trap were reproduced. Sparse huge value ranges and maximum-size performance were not checked.

@@ -1,0 +1,58 @@
+\topic{FFT: ordinary integer convolution}{fft}{numerical/fft.cpp}
+\review{amber}{Conditional}{The original implementation passes signed small-data checks and complex round trips. It uses doubles: its int64 return type does not guarantee exact int64 multiplication.}
+\subsection*{What it does}
+For $A(x)=\sum_i a_i x^i$ and $B(x)=\sum_j b_j x^j$, multiplication gives
+\[
+ C(x)=A(x)B(x),\qquad c_t=\sum_{i+j=t}a_i b_j.
+\]
+FFT evaluates at equally spaced complex roots of unity, turning polynomial multiplication into pointwise multiplication. The inverse recovers the coefficients. This implementation rounds their real parts to signed 64-bit integers.
+
+\subsection*{Declare and use in a contest}
+\begin{lstlisting}
+FFT transform;
+vector<int64_t> a = {1, 2, 3}, b = {4, 5};
+auto c = transform.mul(a, b); // {4, 13, 22, 15}
+// Empty input -> empty result. Inputs are not modified.
+\end{lstlisting}
+Coefficients use 0-based degree order. For pair sums, build frequency arrays indexed by value; for negative values, shift the first group by $s_A$ and second by $s_B$, then output bucket $t$ represents actual sum $t-s_A-s_B$.
+
+\subsection*{Complexity and memory}
+Let $P$ be the smallest power of two at least $n+m-1$. Multiplication costs \Oof{P\log P} time and \Oof{P} extra memory. The two complex buffers alone use about $32P$ bytes, plus the returned int64 coefficients and the input vectors. The wrapper performs two forward transforms and one inverse.
+
+\worked{$(1+2x+3x^2)(4+5x)$ gives $c_0=1\cdot4=4$, $c_1=1\cdot5+2\cdot4=13$, $c_2=2\cdot5+3\cdot4=22$, and $c_3=3\cdot5=15$. The result is $[4,13,22,15]$. A useful check is $4+13+22+15=(1+2+3)(4+5)=54$.}
+
+\subsection*{When this topic helps}
+Use it for many pair-sum frequencies, polynomial multiplication, some string matching encodings, and counting transitions expressible as ordinary convolution. Use quadratic multiplication for tiny vectors. Use an exact modular method when the required answer is modulo a suitable prime or floating error cannot be tolerated.
+
+\subsection*{Review findings: the chapter description is stale}
+The actual API is \texttt{FFT::mul(a,b)}, not the chapter's free \texttt{conv(a,b)}. The default transform uses $e^{-2\pi i jk/P}$; \texttt{fft(p,true)} uses the positive sign \emph{and divides by $P$}. Do not apply the old reverse/divide/manual-forward inverse recipe to this boolean inverse.
+
+\clearpage\subsection*{FFT: direct use and precision boundaries}
+For complex transforms, fill the nested \texttt{base} type yourself. A direct call requires a positive power-of-two vector size; it neither pads nor validates the size.
+\begin{lstlisting}
+FFT transform;
+vector<FFT::base> p(4);
+p[1] = {1.0, 0.0};
+transform.fft(p);       // forward; p[1] is approximately -i
+transform.fft(p, true); // inverse; restores the impulse
+\end{lstlisting}
+\subsection*{A reproduced wrong answer outside the safe domain}
+\begin{lstlisting}
+auto c = transform.mul({9007199254740993LL}, {1});
+// Mathematical answer: 9007199254740993 = 2^53 + 1
+// Observed result:      9007199254740992 = 2^53
+\end{lstlisting}
+The conversion to double has already lost one before the transform runs. Integers up to $2^{53}$ are representable exactly, but even inputs below that limit can accumulate transform error. Fitting the final answer in int64 is necessary, not sufficient.
+
+\subsection*{Practical contest workflow}
+\begin{enumerate}
+ \item Bound each coefficient: for $|a_i|\le A$ and $|b_j|\le B$, $|c_t|\le\min(n,m)AB$. Check the true bound and the int64 output range.
+ \item Check double precision and numerical growth. The old chapter's rounding inequality is not a proved guarantee for this exact iterative implementation; do not treat it as certification.
+ \item Compare random small products against quadratic multiplication, including negative coefficients, unequal lengths, and cancellation.
+ \item For strict exactness, switch to a completed NTT if its modulus fits the problem. For exact integer output, multiple modular convolutions plus justified reconstruction bounds require additional code; this file does not supply that machinery.
+\end{enumerate}
+
+\subsection*{Checks performed}
+The original code matched 180 signed quadratic products with lengths up to 45 and coefficients in $[-1000,1000]$. Complex forward/inverse round trips were checked for powers of two through 1024; a length-four impulse verified the sign convention. The $2^{53}+1$ precision loss was reproduced separately.
+
+\review{amber}{Remaining limits}{No universal rounding bound, extreme-size memory test, or platform-independent floating-point guarantee is claimed. \texttt{llround} also requires a finite value in its representable output range.}

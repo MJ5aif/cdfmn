@@ -1,0 +1,69 @@
+\topic{FWHT: AND, OR, and XOR mask convolution}{fwht}{numerical/fwht.cpp}
+\review{amber}{Conditional}{The active code computes AND convolution. OR and XOR are commented alternatives. All three selected versions pass small signed pair-enumeration checks; int overflow remains a real limit.}
+\subsection*{What it does}
+For an operation $\circ\in\{\&,|,\oplus\}$, compute
+\[
+ c_z=\sum_{i\circ j=z}a_i b_j.
+\]
+Indices are masks, and coefficients are their weights or frequencies. This is not polynomial convolution: $1\oplus1=0$, whereas $1+1=2$.
+
+\subsection*{Declare and use: active AND version}
+\begin{lstlisting}
+int bits = 2, P = 1 << bits;
+vector<int> a(P), b(P);
+a[1] = 2; a[3] = 1;
+b[2] = 3; b[3] = 4;
+auto c = conv(a, b); // {6, 8, 3, 4}
+\end{lstlisting}
+Give both vectors the same positive power-of-two size. Zero-pad yourself so every input mask is below $P$. \texttt{conv} copies its arguments, so originals remain unchanged; direct \texttt{FST} transforms in place. Different lengths and non-power-of-two lengths are not validated and can access out of bounds.
+
+\subsection*{How to select an alternative}
+Inside \texttt{FST}, replace the active right-hand side assigned to \texttt{tie(u,v)} with exactly one of these lines. Remove the old active expression rather than adding another operation.
+\begin{lstlisting}
+// AND: current code, forward and inverse differ
+inv ? pair<int,int>(v-u, u) : pair<int,int>(v, u+v);
+// OR: alternative, forward and inverse differ
+inv ? pair<int,int>(v, u-v) : pair<int,int>(u+v, u);
+// XOR: same butterfly in both directions
+pair<int,int>(u+v, u-v);
+\end{lstlisting}
+For XOR only, also enable normalization after all stages:
+\begin{lstlisting}
+if (inv) for (int &x : a) x /= int(a.size());
+\end{lstlisting}
+Use \texttt{int(a.size())} to keep division signed when transformed entries are negative; the checked XOR adaptation uses this explicit cast. Do not enable XOR normalization for AND or OR.
+
+\subsection*{Complexity}
+For $P=2^B$ masks: \Oof{P\log P}=\Oof{B2^B} time, \Oof{P} extra memory in the copy-based wrapper. An individual in-place transform has \Oof{1} extra space beyond the vector. Memory doubles with each additional mask bit.
+
+\clearpage\subsection*{FWHT: worked mask example and arithmetic}
+\worked{In the AND example, $(1,2)$ contributes $2\cdot3=6$ to mask $0$; $(1,3)$ contributes $2\cdot4=8$ to mask $1$; $(3,2)$ contributes $1\cdot3=3$ to mask $2$; $(3,3)$ contributes $1\cdot4=4$ to mask $3$. Hence $[6,8,3,4]$, total $21$.}
+The same four pairs produce different outputs under the alternatives:
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule Operation & $c_0$ & $c_1$ & $c_2$ & $c_3$\\\midrule
+AND&6&8&3&4\\
+OR&0&0&0&21\\
+XOR&4&3&8&6\\\bottomrule
+\end{tabular}
+\end{center}
+For XOR: $3\oplus3=0$, $3\oplus2=1$, $1\oplus3=2$, and $1\oplus2=3$.
+
+\subsection*{Why integer bounds matter}
+Even the length-one input $[50000]$ convolved with itself multiplies to $2{,}500{,}000{,}000$, beyond signed 32-bit. This traps in the checked \texttt{-ftrapv} build. Normal C++ signed overflow is undefined behavior; it is not a reliable modular arithmetic trick.
+
+Changing only \texttt{conv}'s return type does not help. Widen the vectors, references, pairs, and pointwise products together, and bound all intermediate values. XOR inverse butterflies can grow before the final division, so bounding only the final answer is insufficient.
+
+\subsection*{If the problem asks modulo a prime}
+This file has no modular arithmetic. Convert the entire butterfly and pointwise-product arithmetic consistently. For XOR, the modulus must make $P$ invertible (an odd prime suffices), and the inverse scales by $P^{-1}$ modulo that prime rather than integer division. AND/OR inversion only needs subtraction and does not use that normalization. Modular variants were not implemented or checked in this review.
+
+\subsection*{Contest applications}
+\begin{itemize}
+ \item AND: count pairs sharing an exact common feature mask.
+ \item OR: count pairs whose union covers exactly a target mask.
+ \item XOR: count pair XOR frequencies; repeatedly combine independent XOR transitions by pointwise powers in transform space, with suitable arithmetic.
+\end{itemize}
+For self-convolution of a frequency array, results count \emph{ordered} pairs and include choosing the same occurrence twice. If the task needs unordered distinct positions, remove the diagonal contribution in the correct output bucket, then divide by two using the problem's arithmetic.
+
+\subsection*{Checks performed}
+Each selected operation matched 96 small signed convolutions and inverse round trips for powers of two through 128. AND used the original body; OR/XOR explicitly selected alternatives, with signed inverse division for XOR. No full-size count-bound or modular-variant guarantee is claimed.

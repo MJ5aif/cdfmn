@@ -1,0 +1,68 @@
+\topic{NTT: exact prime-modulus convolution}{ntt}{numerical/ntt.cpp}
+\review{muted}{Complete first}{Both helper bodies, \texttt{fow} and \texttt{primitive\_root}, are empty. The original file does not compile in the checked GNU C++17 setup. The transform body is tested only after explicit helper completion.}
+\subsection*{What it does}
+NTT replaces complex roots with roots in a finite field. With $p=998244353=119\cdot2^{23}+1$ and primitive root $3$, power-of-two transforms up to $2^{23}$ are supported. The product is
+\[
+ c_t=\sum_{i+j=t}a_i b_j\pmod p.
+\]
+It is exact modulo $p$; it does not recover an unbounded integer coefficient.
+
+\subsection*{Minimal helper completion for the existing modulus}
+Replace the two empty helper definitions with this \emph{teaching completion}. The root helper below deliberately supports only the file's default modulus.
+\begin{lstlisting}
+constexpr int fow(int a, int b, int mod) {
+  int r = 1;
+  for (; b; b >>= 1, a = 1LL * a * a % mod)
+    if (b & 1) r = 1LL * r * a % mod;
+  return r;
+}
+constexpr int primitive_root(int p) {
+  return p == 998244353 ? 3 : -1;
+}
+\end{lstlisting}
+For another prime, supply and verify an actual primitive root, the allowed transform length, and arithmetic bounds. Returning $-1$ is not a valid generic fallback.
+
+\subsection*{Declare and use after completion}
+The source already declares \texttt{mod} and the global object \texttt{nt}. Reuse it, or make a separately named object.
+\begin{lstlisting}
+vector<int> a = {1, 2, 3}, b = {4, 5};
+auto c = nt.multiply(a, b); // {4, 13, 22, 15}
+NTT<998244353> product;
+auto squared = product.multiply(a, a); // {1,4,10,12,9}
+// Normalize arbitrary input x before insertion:
+long long x = -1;
+int normalized = int((x % mod + mod) % mod);
+\end{lstlisting}
+Inputs must already lie in $[0,p)$. Normalization is not done inside the snippet. Empty inputs return an empty vector. Passing the same vector by reference twice uses the squaring optimization; equal copies still compute correctly through the general branch.
+
+\clearpage\subsection*{NTT: cost, internals, and contest limits}
+\subsection*{Complexity and memory}
+With $P=2^{\lceil\log_2(n+m-1)\rceil}$, transforms cost \Oof{P\log P}. When the requested length changes, \texttt{init} builds the root table in \Oof{P+\log P\log p} time: it runs a modular power at each stage, plus one inverse. The cached table is reused for the same length.
+
+Extra memory is \Oof{P}; the general multiplication path has about $3P$ integers in roots and working buffers, excluding inputs and possible vector capacity retained from previous calls. Squaring needs one fewer working buffer.
+
+\subsection*{What the transform calls actually mean}
+\begin{lstlisting}
+NTT<998244353> transform;
+transform.init(8);
+vector<int> a(8); // fill normalized coefficients
+transform.dif(a); // forward, internal permuted frequency order
+// Pointwise multiplication must use the same ordering.
+transform.dit(a); // matching inverse; includes normalization
+\end{lstlisting}
+Do not interpret \texttt{dif}'s raw output as ordinary frequency order. The wrapper pairs the transforms consistently. Do not also reverse or divide: \texttt{dit} already reverses the relevant range and multiplies by $P^{-1}$.
+
+\subsection*{Required boundaries}
+\begin{itemize}
+ \item For the default prime, require $n+m-1\le2^{23}$. The wrapper pads to a power of two, and \texttt{init} asserts divisibility into $p-1$.
+ \item A manual \texttt{init(n)} also requires $n$ to be a power of two, although the assertion only checks positivity and divisibility. A divisor such as $7$ passes that assertion but is invalid for these radix-two loops.
+ \item Direct transform vectors must have exactly the initialized length.
+ \item The current \texttt{int} butterflies need $2p-2\le\texttt{INT\_MAX}$. The default prime satisfies this; arbitrary larger int primes may not.
+ \item Assertions may disappear with \texttt{NDEBUG}. Validate problem constraints rather than relying on an assertion as input handling.
+\end{itemize}
+\worked{For $a=[p-1,1]$ and $b=[2,3]$, treat $p-1$ as $-1$. Integer multiplication gives $[-2,-1,3]$, so modular output is $[998244351,998244352,3]$. Reducing only the final printed result would not fix unnormalized inputs to the transform.}
+
+\subsection*{Problem types and checks}
+Use for polynomial products, pair-sum frequencies modulo $998244353$, and convolution-based counting DP. It is not a direct solution for arbitrary-modulus convolution or XOR pairs.
+
+After helper completion, 140 products/squares agreed with quadratic modular multiplication, and transform round trips passed through length 4096. An unsupported length $2^{24}$ reproduced the assertion. Maximum-size performance and other moduli were not tested.
