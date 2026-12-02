@@ -5,10 +5,6 @@
 [Use for point update + range query or range update + point query. \textbf{1-indexed}. \\
 \textbf{Time:} $O(\log N)$]
 
-\codeWithDescription{Fenwick Tree 2D Index Compression}{ds/fenwick2d.cpp}
-[Computes sums $a[i,j]$ for all $i \leq I, j \leq J$, and increases single elements $a[i,j]$. Requires that the elements to be updated are known in advance (call \texttt{fakeUpdate()} before \texttt{init()}). \\
-\textbf{Time:} {$O(\log^2 N)$}. (Use persistent segment trees for {$O(\log N)$})]
-
 \code{BIT 2D}{ds/bit2d.cpp}
 
 % % Modified version of Sohag vai
@@ -19,7 +15,6 @@
 
 % Other variants
 \code{Segment Tree 2D}{ds/segtree_2D.cpp}
-\code{Segment Tree 2D (Index compression)}{ds/segtree_2D_index_comp.cpp}
 
 \code{Merge Sort Tree}{ds/mst.cpp}
 \code{Merse Sort Tree with Update}{ds/mst_with_update.cpp}
