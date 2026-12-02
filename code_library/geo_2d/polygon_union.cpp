@@ -1,9 +1,7 @@
-// Needs: 1
-// Returns the segment parameter of point p on segment ab.
 double rat(PT a, PT b, PT p) {
         return !sign(a.x - b.x) ? (p.y - a.y) / (b.y - a.y) : (p.x - a.x) / (b.x - a.x);
  };
-// Returns the union area of the counterclockwise polygons in p.
+
 double polygon_union(vector<vector<PT>> &p) {
 	int n = p.size();
     double ans=0;

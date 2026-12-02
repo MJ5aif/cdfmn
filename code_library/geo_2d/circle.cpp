@@ -1,21 +1,19 @@
-// Needs: 1, 5, 12, 17
-// Stores a circle and constructs it from centers, radii, or triangle vertices.
 struct circle {
     PT p; double r;
     circle() {}
     circle(PT _p, double _r): p(_p), r(_r) {};
-    // center (x, y) and radius r
+
     circle(double x, double y, double _r): p(PT(x, y)), r(_r) {};
-    // circumcircle of a triangle
-    // the three points must be unique
+
+
     circle(PT a, PT b, PT c) {
         b = (a + b) * 0.5;
         c = (a + c) * 0.5;
         line_line_intersection(b, b + rotatecw90(a - b), c, c + rotatecw90(a - c), p);
         r = dist(a, p);
     }
-    // inscribed circle of a triangle
-    // pass a bool just to differentiate from circumcircle
+
+
     circle(PT a, PT b, PT c, bool t) {
         line u, v;
         double m = atan2(b.y - a.y, b.x - a.x), n = atan2(c.y - a.y, c.x - a.x);

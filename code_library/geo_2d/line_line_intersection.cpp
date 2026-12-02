@@ -1,5 +1,3 @@
-// Needs: 1
-// Stores the unique intersection of lines ab and cd in ans.
 bool line_line_intersection(PT a, PT b, PT c, PT d, PT &ans) {
     double a1 = a.y - b.y, b1 = b.x - a.x, c1 = cross(a, b);
     double a2 = c.y - d.y, b2 = d.x - c.x, c2 = cross(c, d);

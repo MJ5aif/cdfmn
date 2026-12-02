@@ -1,5 +1,3 @@
-// Needs: 1
-// Stores the proper intersection of segments ab and cd in ans.
 bool seg_seg_intersection(PT a, PT b, PT c, PT d, PT &ans) {
     double oa = cross2(c, d, a), ob = cross2(c, d, b);
     double oc = cross2(a, b, c), od = cross2(a, b, d);

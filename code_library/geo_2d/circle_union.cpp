@@ -1,5 +1,3 @@
-// Needs: 1
-// Accumulates circles and computes the area of their union.
 struct CircleUnion {
     int n;
     double x[2020], y[2020], r[2020];

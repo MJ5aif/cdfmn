@@ -1,5 +1,3 @@
-// Needs: 1
-// Represents the half-plane to the left of directed line ab.
 struct HP {
     PT a, b;
     HP() {}
@@ -22,11 +20,11 @@ struct HP {
         return line_line_intersection(a, b, v.a, v.b);
     }
 };
-// Returns whether the intersection of half-planes a, b, and c is feasible.
+
 int check(HP a, HP b, HP c) {
-    return cross(a.b - a.a, b.intersection(c) - a.a) > -eps; //-eps to include polygons of zero area (straight lines, points)
+    return cross(a.b - a.a, b.intersection(c) - a.a) > -eps;
 }
-// Returns the polygon formed by the counterclockwise half-planes in h.
+
 vector<PT> half_plane_intersection(vector<HP> h) {
     sort(h.begin(), h.end());
     vector<HP> tmp;

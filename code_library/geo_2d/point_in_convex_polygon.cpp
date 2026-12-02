@@ -1,6 +1,4 @@
-// Needs: 1
-// Classifies point x as inside, on, or outside convex polygon p.
-int is_point_in_convex(vector<PT> &p, const PT& x) { // O(log n)
+int is_point_in_convex(vector<PT> &p, const PT& x) {
     int n = p.size(); assert(n >= 3);
     int a = orientation(p[0], p[1], x), b = orientation(p[0], p[n - 1], x);
     if (a < 0 || b > 0) return 1;

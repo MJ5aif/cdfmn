@@ -1,5 +1,3 @@
-// Needs: 1, 9
-// Returns the minimum width of polygon p.
 double width(vector<PT> &p) {
     int n = (int)p.size();
     if (n <= 2) return 0;

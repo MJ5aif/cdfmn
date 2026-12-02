@@ -1,5 +1,3 @@
-// Needs: 1, 5, 9, 26, 29, 31
-// Stores circles of radius r through points a and b; returns their count.
 int get_circle(PT a, PT b, double r, circle &c1, circle &c2) {
     vector<PT> v = circle_circle_intersection(a, r, b, r);
     int t = v.size();
@@ -8,7 +6,7 @@ int get_circle(PT a, PT b, double r, circle &c1, circle &c2) {
     if (t == 2) c2.p = v[1], c2.r = r;
     return t;
 }
-// Stores radius-r circles through q tangent to line u; returns their count.
+
 int get_circle(line u, PT q, double r1, circle &c1, circle &c2) {
     double d = dist_from_point_to_line(u.a, u.b, q);
     if (sign(d - r1 * 2.0) > 0) return 0;

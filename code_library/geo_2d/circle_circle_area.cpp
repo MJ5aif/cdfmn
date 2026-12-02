@@ -1,5 +1,3 @@
-// Needs: 1
-// Returns the intersection area of two circles.
 double circle_circle_area(PT a, double r1, PT b, double r2) {
     double d = (a - b).norm();
     if(r1 + r2 < d + eps) return 0;

@@ -1,5 +1,3 @@
-// Needs: 1, 65
-// Returns the maximum inscribed circle radius of convex polygon p.
 double maximum_inscribed_circle(vector<PT> p) {
 	int n = p.size();
 	if (n <= 2) return 0;

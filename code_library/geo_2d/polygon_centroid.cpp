@@ -1,5 +1,3 @@
-// Needs: 1
-// Returns the centroid of polygon p.
 PT centroid(vector<PT> &p) {
     int n = p.size(); PT c(0, 0);
     double sum = 0;

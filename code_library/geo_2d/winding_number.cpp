@@ -1,6 +1,4 @@
-// Needs: 1, 44
-// Returns the winding number of polygon p around point z.
-int winding_number(vector<PT> &p, const PT& z) { // O(n)
+int winding_number(vector<PT> &p, const PT& z) {
     if (is_point_on_polygon(p, z)) return 1e9;
     int n = p.size(), ans = 0;
     for (int i = 0; i < n; ++i) {

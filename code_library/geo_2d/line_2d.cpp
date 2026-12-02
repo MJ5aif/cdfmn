@@ -1,23 +1,21 @@
-// Needs: 1
-// Represents a 2D line by two points, a direction, and an offset.
 struct line {
-    PT a, b; // goes through points a and b
-    PT v; double c;  //line form: direction vec [cross] (x, y) = c 
+    PT a, b;
+    PT v; double c;
     line() {}
-    //direction vector v and offset c
+
 	line(PT v, double c) : v(v), c(c) {
         auto p = get_points();
         a = p.first; b = p.second;
 	}
-	// equation ax + by + c = 0
+
 	line(double _a, double _b, double _c) : v({_b, -_a}), c(-_c) {
 		auto p = get_points();
         a = p.first; b = p.second;
 	}
-	// goes through points p and q
+
 	line(PT p, PT q) : v(q - p), c(cross(v, p)), a(p), b(q) {}
-    	pair<PT, PT> get_points() { //extract any two points from this line
-		PT p, q; double a = -v.y, b = v.x; // ax + by = c
+    	pair<PT, PT> get_points() {
+		PT p, q; double a = -v.y, b = v.x;
 		if (sign(a) == 0) {
 		    p = PT(0, c / b);
 		    q = PT(1, c / b);
@@ -32,19 +30,19 @@ struct line {
 		}
 		return {p, q};
     	}
-    // ax + by + c = 0
+
     array<double, 3> get_abc() {
         double a = -v.y, b = v.x;
         return {a, b, -c};
     }
-    // 1 if on the left, -1 if on the right, 0 if on the line
+
     int side(PT p) { return sign(cross(v, p) - c); }
-    // line that is perpendicular to this and goes through point p
+
     line perpendicular_through(PT p) { return {p, p + perp(v)}; }
-    // translate the line by vector t i.e. shifting it by vector t
+
     line translate(PT t) { return {v, c + cross(v, t)}; }
-    // compare two points by their orthogonal projection on this line
-    // a projection point comes before another if it comes first according to vector v
+
+
     bool cmp_by_projection(PT p, PT q) { return dot(v, p) < dot(v, q); }
 	line shift_left(double d) {
 		PT z = v.perp().truncate(d);

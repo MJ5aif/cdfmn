@@ -1,5 +1,3 @@
-// Needs: 1
-// Returns a tangent point and index in p for point Q and direction dir.
 pair<PT, int> point_poly_tangent(vector<PT> &p, PT Q, int dir, int l, int r) {
     while (r - l > 1) {
         int mid = (l + r) >> 1;
@@ -26,7 +24,7 @@ pair<PT, int> point_poly_tangent(vector<PT> &p, PT Q, int dir, int l, int r) {
     for (int i = l + 1; i <= r; i++) ret = orientation(Q, ret.first, p[i]) != dir ? make_pair(p[i], i) : ret;
     return ret;
 }
-// Returns the clockwise and counterclockwise tangent indices from Q.
+
 pair<int, int> tangents_from_point_to_polygon(vector<PT> &p, PT Q){
     int ccw = point_poly_tangent(p, Q, 1, 0, (int)p.size() - 1).second;
     int cw = point_poly_tangent(p, Q, -1, 0, (int)p.size() - 1).second;

@@ -1,6 +1,4 @@
-// Needs: 1
-// Returns the maximum distance between convex polygons u and v.
-double maximum_dist_from_polygon_to_polygon(vector<PT> &u, vector<PT> &v){ //O(n)
+double maximum_dist_from_polygon_to_polygon(vector<PT> &u, vector<PT> &v){
     int n = (int)u.size(), m = (int)v.size();
     double ans = 0;
     if (n < 3 || m < 3) {

@@ -1,5 +1,3 @@
-// Needs: 1, 9, 40
-// Returns the minimum perimeter of an enclosing rectangle for p.
 double minimum_enclosing_rectangle(vector<PT> &p) {
 	int n = p.size();
 	if (n <= 2) return perimeter(p);

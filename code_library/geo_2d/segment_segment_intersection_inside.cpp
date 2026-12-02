@@ -1,5 +1,3 @@
-// Needs: 1, 10, 18
-// Returns the intersection points shared by segments ab and cd.
 set<PT> seg_seg_intersection_inside(PT a,  PT b,  PT c,  PT d) {
     PT ans;
     if (seg_seg_intersection(a, b, c, d, ans)) return {ans};

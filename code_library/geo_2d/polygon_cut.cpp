@@ -1,5 +1,3 @@
-// Needs: 1, 13, 17
-// Returns polygon p clipped to the left side of directed line ab.
 vector<PT> cut(vector<PT> &p, PT a, PT b) {
     vector<PT> ans;
     int n = (int)p.size();

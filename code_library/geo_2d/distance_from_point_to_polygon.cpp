@@ -1,5 +1,3 @@
-// Needs: 1, 12, 59
-// Returns the distance from exterior point z to convex polygon p.
 double dist_from_point_to_polygon(vector<PT> &p, PT z) {
     double ans = inf;
     int n = p.size();

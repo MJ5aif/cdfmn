@@ -1,5 +1,3 @@
-// Needs: 1, 39
-// Returns an ear triangulation of polygon p.
 vector<vector<PT>> triangulate(vector<PT> p) {
   vector<vector<PT>> v;
   while (p.size() >= 3) {

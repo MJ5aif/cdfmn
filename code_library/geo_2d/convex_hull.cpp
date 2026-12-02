@@ -1,5 +1,3 @@
-// Needs: 1
-// Returns the convex hull of points p.
 vector<PT> convex_hull(vector<PT> &p) {
 	if (p.size() <= 1) return p;
 	vector<PT> v = p;

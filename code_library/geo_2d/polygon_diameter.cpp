@@ -1,5 +1,3 @@
-// Needs: 1
-// Returns the diameter of polygon p.
 double diameter(vector<PT> &p) {
     int n = (int)p.size();
     if (n == 1) return 0;

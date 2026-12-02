@@ -1,5 +1,3 @@
-// Needs: 1, 5
-// Stores outer or inner common tangents of two circles; returns their count.
 int tangents_lines_from_circle(PT c1, double r1, PT c2, double r2, bool inner, line &u, line &v) {
     if (inner) r2 = -r2;
     PT d = c2 - c1;

@@ -1,5 +1,3 @@
-// Needs: 1, 26
-// Returns the minimum enclosing circle of points p.
 circle minimum_enclosing_circle(vector<PT> &p) {
     random_shuffle(p.begin(), p.end());
     int n = p.size();

@@ -1,5 +1,3 @@
-// Needs: 1
-// Returns intersection points of line ab and the circle centered at c.
 vector<PT> circle_line_intersection(PT c, double r, PT a, PT b) {
     vector<PT> ret;
     b = b - a; a = a - c;

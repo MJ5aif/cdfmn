@@ -1,5 +1,3 @@
-// Needs: 1
-// Returns whether rays from as and bs intersect in directions ad and bd.
 bool ray_ray_intersection(PT as, PT ad, PT bs, PT bd) {
     double dx = bs.x - as.x, dy = bs.y - as.y;
     double det = bd.x * ad.y - bd.y * ad.x;

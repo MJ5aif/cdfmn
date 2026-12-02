@@ -1,6 +1,4 @@
-// Needs: 1
-// Returns the vertex index maximizing the dot product with z.
-int extreme_vertex(vector<PT> &p, const PT &z, const int top) { // O(log n)
+int extreme_vertex(vector<PT> &p, const PT &z, const int top) {
     int n = p.size();
     if (n == 1) return 0;
 	double ans = dot(p[0], z); int id = 0;

@@ -1,5 +1,3 @@
-// Needs: 1
-// Returns a point minimizing total distance to points p.
 PT geometric_median(vector<PT> p) {
 	auto tot_dist = [&](PT z) {
 	    double res = 0;

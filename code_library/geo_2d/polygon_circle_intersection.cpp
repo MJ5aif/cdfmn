@@ -1,5 +1,3 @@
-// Needs: 1
-// Returns the circle intersection area within triangle cab.
 double _triangle_circle_intersection(PT c, double r, PT a, PT b) {
     double sd1 = dist2(c, a), sd2 = dist2(c, b);
     if(sd1 > sd2) swap(a, b), swap(sd1, sd2);
@@ -32,7 +30,7 @@ double _triangle_circle_intersection(PT c, double r, PT a, PT b) {
     }
     return area;
 }
-// Returns the intersection area of polygon v and the circle centered at p.
+
 double polygon_circle_intersection(vector<PT> &v, PT p, double r) {
     int n = v.size();
     double ans = 0.00;

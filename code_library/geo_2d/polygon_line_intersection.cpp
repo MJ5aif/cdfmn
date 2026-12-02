@@ -1,5 +1,3 @@
-// Needs: 1, 5
-// Returns the total length of line ab inside polygon p.
 double polygon_line_intersection(vector<PT> p, PT a, PT b) {
     int n = p.size();
     p.push_back(p[0]);
@@ -16,13 +14,13 @@ double polygon_line_intersection(vector<PT> p, PT a, PT b) {
         int f;
         if (s1 > s2) f = s1 && s2 ? 2 : 1;
         else f = s1 && s2 ? -2 : -1;
-        vec.push_back(make_pair((f > 0 ? tmp - eps : tmp + eps), f)); // keep eps very small like 1e-12
+        vec.push_back(make_pair((f > 0 ? tmp - eps : tmp + eps), f));
     }
     sort(vec.begin(), vec.end());
     for (int i = 0, j = 0; i + 1 < (int)vec.size(); i++){
         j += vec[i].second;
-        if (j) ans += vec[i + 1].first - vec[i].first; // if this portion is inside the polygon
-        // else ans = 0; // if we want the maximum intersected length which is totally inside the polygon, uncomment this and take the maximum of ans
+        if (j) ans += vec[i + 1].first - vec[i].first;
+
     }
     ans = ans / sqrt(dot(l.v, l.v));
     p.pop_back();

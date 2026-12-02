@@ -1,5 +1,3 @@
-// Needs: 1
-// Classifies point p as inside, on, or outside triangle abc.
 int is_point_in_triangle(PT a, PT b, PT c, PT p) {
     if (sign(cross(b - a,c - a)) < 0) swap(b, c);
     int c1 = sign(cross(b - a,p - a));

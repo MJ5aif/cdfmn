@@ -1,5 +1,3 @@
-// Needs: 1
-// Classifies lines ab and cd as nonparallel, parallel, or collinear.
 int is_parallel(PT a, PT b, PT c, PT d) {
     double k = fabs(cross(b - a, d - c));
     if (k < eps){

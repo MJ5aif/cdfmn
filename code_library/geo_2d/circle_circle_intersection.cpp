@@ -1,5 +1,3 @@
-// Needs: 1
-// Returns intersection points of two circles.
 vector<PT> circle_circle_intersection(PT a, double r, PT b, double R) {
     if (a == b && sign(r - R) == 0) return {PT(1e18, 1e18)};
     vector<PT> ret;

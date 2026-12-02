@@ -1,5 +1,3 @@
-// Needs: 1
-// Returns whether polygon p is convex.
 bool is_convex(vector<PT> &p) {
     bool s[3]; s[0] = s[1] = s[2] = 0;
     int n = p.size();
