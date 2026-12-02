@@ -1,95 +1,95 @@
-1088 _triangle_circle_intersection
-173 angle_bisector
-168 are_lines_same
-548 area
-530 area_of_triangle
-557 centroid
-1043 check
-263 circle
-386 circle_circle_area
-335 circle_circle_intersection
-325 circle_circle_relation
-310 circle_line_intersection
-302 circle_line_relation
-295 circle_point_relation
-432 CircleUnion
-608 convex_hull
-847 convex_line_intersection
-34 cross
-35 cross2
-796 cut
-44 deg_to_rad
-717 diameter
-33 dist
-32 dist2
-133 dist_from_point_to_line
-909 dist_from_point_to_polygon
-241 dist_from_point_to_ray
-155 dist_from_point_to_seg
-933 dist_from_polygon_to_line
-943 dist_from_polygon_to_polygon
-234 dist_from_seg_to_seg
-31 dot
-694 extreme_vertex
-578 geometric_median
-45 get_angle
-349 get_circle
-359 get_circle
-569 get_direction
-1230 get_maximum_polygon_area_for_given_lengths
-54 half
-1050 half_plane_intersection
+   3 sign
+   4 PT
+  29 operator>>
+  30 operator<<
+  31 dot
+  32 dist2
+  33 dist
+  34 cross
+  35 cross2
+  36 orientation
+  37 perp
+  38 rotateccw90
+  39 rotatecw90
+  40 rotateccw
+  41 rotatecw
+  42 SQ
+  43 rad_to_deg
+  44 deg_to_rad
+  45 get_angle
+  49 is_point_in_angle
+  54 half
+  57 polar_sort
+  62 polar_sort
+  67 line
+ 119 point_along_line
+ 124 project_from_point_to_line
+ 128 reflection_from_point_to_line
+ 133 dist_from_point_to_line
+ 137 is_point_on_seg
+ 146 project_from_point_to_seg
+ 155 dist_from_point_to_seg
+ 159 is_parallel
+ 168 are_lines_same
+ 173 angle_bisector
+ 178 point_line_relation
+ 185 line_line_intersection
+ 194 seg_seg_intersection
+ 207 seg_seg_intersection_inside
+ 219 seg_line_relation
+ 227 seg_line_intersection
+ 234 dist_from_seg_to_seg
+ 241 dist_from_point_to_ray
+ 248 ray_ray_intersection
+ 257 ray_ray_distance
+ 263 circle
+ 295 circle_point_relation
+ 302 circle_line_relation
+ 310 circle_line_intersection
+ 325 circle_circle_relation
+ 335 circle_circle_intersection
+ 349 get_circle
+ 359 get_circle
+ 386 circle_circle_area
+ 396 tangent_lines_from_point
+ 413 tangents_lines_from_circle
+ 432 CircleUnion
+ 530 area_of_triangle
+ 534 is_point_in_triangle
+ 543 perimeter
+ 548 area
+ 557 centroid
+ 569 get_direction
+ 578 geometric_median
+ 608 convex_hull
+ 634 is_convex
+ 647 is_point_in_convex
+ 663 is_point_on_polygon
+ 671 winding_number
+ 686 is_point_in_polygon
+ 694 extreme_vertex
+ 717 diameter
+ 735 width
+ 748 minimum_enclosing_rectangle
+ 773 minimum_enclosing_circle
+ 796 cut
+ 815 polygon_line_intersection
+ 847 convex_line_intersection
+ 872 point_poly_tangent
+ 901 tangents_from_point_to_polygon
+ 909 dist_from_point_to_polygon
+ 933 dist_from_polygon_to_line
+ 943 dist_from_polygon_to_polygon
+ 954 maximum_dist_from_polygon_to_polygon
+ 977 rat
+ 980 polygon_union
 1021 HP
-634 is_convex
-159 is_parallel
-49 is_point_in_angle
-647 is_point_in_convex
-686 is_point_in_polygon
-534 is_point_in_triangle
-663 is_point_on_polygon
-137 is_point_on_seg
-67 line
-185 line_line_intersection
-1136 maximum_circle_cover
-954 maximum_dist_from_polygon_to_polygon
-1176 maximum_inscribed_circle
-773 minimum_enclosing_circle
-748 minimum_enclosing_rectangle
-30 operator<<
-29 operator>>
-36 orientation
-543 perimeter
-37 perp
-119 point_along_line
-178 point_line_relation
-872 point_poly_tangent
-57 polar_sort
-62 polar_sort
-1121 polygon_circle_intersection
-815 polygon_line_intersection
-980 polygon_union
-124 project_from_point_to_line
-146 project_from_point_to_seg
-4 PT
-43 rad_to_deg
-977 rat
-257 ray_ray_distance
-248 ray_ray_intersection
-128 reflection_from_point_to_line
+1043 check
+1050 half_plane_intersection
 1079 reorder_polygon
-40 rotateccw
-38 rotateccw90
-41 rotatecw
-39 rotatecw90
-227 seg_line_intersection
-219 seg_line_relation
-194 seg_seg_intersection
-207 seg_seg_intersection_inside
-3 sign
-42 SQ
-396 tangent_lines_from_point
-901 tangents_from_point_to_polygon
-413 tangents_lines_from_circle
+1088 _triangle_circle_intersection
+1121 polygon_circle_intersection
+1136 maximum_circle_cover
+1176 maximum_inscribed_circle
 1201 triangulate
-735 width
-671 winding_number
+1230 get_maximum_polygon_area_for_given_lengths
