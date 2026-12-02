@@ -1,21 +1,33 @@
-int n, k;
-int li = 1, ri = 0, ansrng = 0; // current global answer
-void update(int ind, bool type, bool inv) {/*...*/}
-void shift(int ql, int qr) {
-	while(li > ql) { --li; update(li, 0, 1); }
-	while(ri < qr) { ++ri; update(ri, 0, 0); }
-	while(li < ql) { update(li, 1, 0); li++; }
-	while(ri > qr) { update(ri, 1, 1); ri--; }
-}
- 
-void divconq(int K, int L, int R, int l, int r) {
-	if(L > R) return;
-	int M = (L+R) >> 1, best = l;
-	for(int i = l; i <= min(M, r); i++) {
-		shift(i, M);
-		int cand = dp[K-1][i-1]+ansrng;
-		if(cand <= dp[K][M]) { dp[K][M] = cand; best = i; }
-	}
-	divconq(K, L, M-1, l, best); divconq(K, M+1, R, best, r);
-}
- 
+int L, R, res;
+auto f = [&](int l, int r){
+   auto add = [&](int x){ };
+   auto rem = [&](int x){ };
+   while(L>l) add(--L);
+   while(R<r) add(++R);  
+   while(L<l) rem(L++); 
+   while(R>r) rem(R--);  
+};
+
+vector<int> dp(n + 1, inf), ndp(n + 1);
+dp[0] = 0;
+
+function<void(int, int, int, int)> dnc = [&](int l, int r, int tl, int tr){
+   if(r < l)      return;
+
+   int mid = (l + r)/2, tt;
+
+   ndp[mid] = inf;
+   for(int i = tl; i <= min(mid, tr); i++){
+      f(i, mid);
+
+      int tmp = dp[i - 1] + res;
+
+      if(tmp < ndp[mid]){
+         ndp[mid] = tmp;
+         tt = i;
+      }
+   }  
+
+   dnc(l, mid - 1, tl, tt);
+   dnc(mid + 1, r, tt, tr);
+};
