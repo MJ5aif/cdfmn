@@ -1,10 +1,3 @@
-#include<bits/stdc++.h>
-using namespace std;
-
-// https://victorlecomte.com/cp-geo.pdf
-const int N = 3e5 + 9;
-
-const double inf = 1e100;
 const double eps = 1e-9;
 const double PI = acos((double)-1.0);
 int sign(double x) { return (x > eps) - (x < -eps); }
@@ -1326,11 +1319,4 @@ double get_maximum_polygon_area_for_given_lengths(vector<double> v) {
     };
     return get_area(r);
   }
-}
-
-int32_t main() {
-  	ios_base::sync_with_stdio(0);
-  	cin.tie(0);
-  	
- 	return 0;	
 }
