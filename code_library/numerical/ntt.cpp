@@ -1,54 +1,136 @@
-const long long MOD = 998244353, root = 3;
-void ntt(long long* x, long long* temp, long long* roots, int N, int skip) {
-  if (N == 1) return;
-  int n2 = N / 2;
-  ntt(x, temp, roots, n2, skip * 2);
-  ntt(x + skip, temp, roots, n2, skip * 2);
-  for (int i = 0; i < N; i++) temp[i] = x[i * skip];
-  for (int i = 0; i < n2; i++) {
-    long long s = temp[2 * i], t = temp[2 * i + 1] * roots[skip * i];
-    x[skip * i] = (s + t) % MOD;
-    x[skip * (i + n2)] = ((s - t) % MOD + MOD) % MOD;
-  }
-}
-void ntt(vector<long long>& x, bool inv = false) {
-  long long e = modpow(root, (MOD - 1) / x.size(), MOD);
-  if (inv) e = modpow(e, MOD - 2, MOD);
-  vector<long long> roots(x.size(), 1), temp = roots;
-  for (size_t i = 1; i < x.size(); i++) roots[i] = roots[i - 1]     * e % MOD;
-  ntt(&x[0], &temp[0], &roots[0], x.size(), 1);
-}
-vector<long long> conv(vector<long long> a, vector<long long> b) {
-  int s = a.size() + b.size() - 1;
-  if (s <= 0) return {};
-  int L = s > 1 ? 32 - __builtin_clz(s - 1) : 0, n = 1 << L;
-  if (s <= 200) {
-    vector<long long> c(s);
-    for (size_t i = 0; i < a.size(); i++) {
-      for (size_t j = 0; j < b.size(); j++) {
-        c[i + j] = (c[i + j] + a[i] * b[j]) % MOD;
+constexpr int fow(int a, int b, int mod){
+   int ans = 1;
+   while(b){
+      if(b & 1){
+         ans = (ans * a) % mod;
       }
-    }
-    return c;
-  }
-  a.resize(n); ntt(a);
-  b.resize(n); ntt(b);
-  vector<long long> c(n);
-  long long d = modpow(n, MOD - 2, MOD);
-  for (int i = 0; i < n; i++) c[i] = a[i] * b[i] % MOD * d % MOD;
-  ntt(c, true);
-  c.resize(s);
-  return c;
+
+      a = (a * a) % mod;
+      b >>= 1LL;
+   }
+
+   return ans;
 }
-vector<long long> mul(const vector<long long>& a, const vector<long long>& b, int n) {
-  vector<long long> c = conv(a, b);
-  if ((int)c.size() > n + 1) c.resize(n + 1);
-  return c;
+
+constexpr int primitive_root(int p) {
+   int x = p - 1, f[32] = {}, c = 0;
+
+   for(int q = 2; q * q <= x; q++){
+      if(x % q == 0){
+         f[c++] = q;
+         while(x % q == 0) x /= q;
+      }
+   }
+   if(x > 1) f[c++] = x;
+
+   for(int g = 2;; g++){
+      bool ok = true;
+      for(int i = 0; i < c; i++){
+         if(fow(g, (p - 1) / f[i], p) == 1){
+            ok = false;
+            break;
+         }
+      }
+      if(ok) return g;
+   }
 }
-vector<long long> power(vector<long long> f, long long m, int n) {
-  vector<long long> r = {1};
-  if ((int)f.size() > n + 1) f.resize(n + 1);
-  for (; m > 0; m >>= 1, f = mul(f, f, n))
-  if (m & 1) r = mul(r, f, n);
-  return r;
-}
+
+
+template<int MOD>
+struct NTT {
+   static constexpr int G = primitive_root(MOD);
+
+   int lim = 0, inv_lim = 1;
+   vector<int> rt;
+
+   void init(int n) {
+      if (n == lim) return;
+      assert(n > 0 && (MOD - 1) % n == 0);
+
+      lim = n;
+      inv_lim = fow(n, MOD - 2, MOD);
+      rt.assign(max(n, int(2)), 1);
+
+      for (int k = 1; k < n; k <<= 1) {
+         int z = fow(G, (MOD - 1) / (2 * k), MOD);
+         for (int i = k + 1; i < 2 * k; i++){
+            rt[i] = rt[i - 1] * 1LL * z % MOD;
+         }
+      }
+   }
+
+   void dif(vector<int> &a) const {
+      for (int len = lim >> 1; len >= 1; len >>= 1) {
+         for (int i = 0; i < lim; i += 2 * len) {
+            for (int j = 0; j < len; j++) {
+               int u = a[i + j], v = a[i + j + len];
+               int s = u + v; if (s >= MOD) s -= MOD;
+               int d = u - v; if (d < 0) d += MOD;
+
+               a[i + j] = s;
+               a[i + j + len] = d * 1LL * rt[len + j] % MOD;
+            }
+         }
+      }
+   }
+
+   void dit(vector<int> &a) const {
+      for (int len = 1; len < lim; len <<= 1) {
+         for (int i = 0; i < lim; i += 2 * len) {
+            for (int j = 0; j < len; j++) {
+               int u = a[i + j];
+               int v = a[i + j + len] * 1LL * rt[len + j] % MOD;
+
+               int s = u + v; if (s >= MOD) s -= MOD;
+               int d = u - v; if (d < 0) d += MOD;
+
+               a[i + j] = s;
+               a[i + j + len] = d;
+            }
+         }
+      }
+
+      reverse(a.begin() + 1, a.begin() + lim);
+
+      for (int i = 0; i < lim; i++){
+         a[i] = a[i] * 1LL * inv_lim % MOD;
+      }
+   }
+
+   vector<int> multiply(const vector<int> &f, const vector<int> &g){
+      if (f.empty() || g.empty()) return {};
+
+      int n = f.size() + g.size() - 1;
+      int sz = 1;
+      while (sz < n) sz <<= 1;
+
+      init(sz);
+
+      bool sq = (&f == &g);
+
+      vector<int> a(f);
+      a.resize(sz);
+      dif(a);
+
+      if(sq){
+         for (int i = 0; i < sz; i++){
+            a[i] = a[i] * 1LL * a[i] % MOD;
+         }
+      } else{
+         vector<int> b(g);
+         b.resize(sz);
+         dif(b);
+
+         for (int i = 0; i < sz; i++){
+            a[i] = a[i] * 1LL * b[i] % MOD;
+         }
+      }
+
+      dit(a);
+      a.resize(n);
+
+      return a;
+   }
+};
+constexpr int mod = 998244353;
+NTT<mod> nt;
