@@ -1,5 +1,5 @@
 /*
-    backp  : Stores previous pattern IDs in the match chain.
+    backp  : Stores previous pattern IDs in the match chain.(no previous pattern return -1)
     find() : Returns matches grouped by ending position.
     findAll(): Returns all pattern IDs grouped by starting position.
 */
