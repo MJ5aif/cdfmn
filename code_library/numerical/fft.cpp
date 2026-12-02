@@ -1,42 +1,76 @@
-using C = complex<double>;
-using vl = vector<long long>;
+struct FFT{
+   using i64 = int64_t;
+   static constexpr double PI = acos(-1.0);
+   struct base{
+      double a, b;
+      base(double a = 0, double b = 0) : a(a), b(b){}
 
-void fft(vector<C>& a) {
-  int n = a.size(), L = 31 - __builtin_clz(n);
-  static vector<complex<long double>> R(2, 1);
-  static vector<C> rt(2, 1);
-  static int kBuilt = 2;
-  for (; kBuilt < n; kBuilt *= 2) {
-    R.resize(2 * kBuilt); rt.resize(2 * kBuilt);
-    auto x = polar(1.0L, acos(-1.0L) / kBuilt);
-    for (int i = kBuilt; i < 2 * kBuilt; i++)
-      rt[i] = R[i] = (i & 1) ? R[i / 2] * x : R[i / 2];
-  }
-  vector<int> rev(n);
-  for (int i = 0; i < n; i++) rev[i] = (rev[i / 2] | (i & 1) << L) / 2;
-  for (int i = 0; i < n; i++) if (i < rev[i]) swap(a[i], a[rev[i]]);
-  for (int k = 1; k < n; k *= 2)
-    for (int i = 0; i < n; i += 2 * k)
-      for (int j = 0; j < k; j++) {
-        auto x = (double*)&rt[j + k], y = (double*)&a[i + j + k];
-        C z(x[0] * y[0] - x[1] * y[1], x[0] * y[1] + x[1] * y[0]);
-        a[i + j + k] = a[i + j] - z;
-        a[i + j] += z;
+      base operator + (const base &c) const{
+         return{a + c.a, b + c.b};
       }
-}
 
-vl conv(const vl& a, const vl& b) {
-  if (a.empty() || b.empty()) return {};
-  vl res(a.size() + b.size() - 1);
-  int L = 32 - __builtin_clz((int)res.size()), n = 1 << L;
-  vector<C> in(n), out(n);
-  copy(a.begin(), a.end(), in.begin());
-  for (int i = 0; i < (int)b.size(); i++) in[i].imag(b[i]);
-  fft(in);
-  for (C& x : in) x *= x;
-  for (int i = 0; i < n; i++) out[i] = in[-i & (n - 1)] - conj(in[i]);
-  fft(out);
-  for (int i = 0; i < (int)res.size(); i++)
-    res[i] = (long long)round(imag(out[i]) / (4 * n));
-  return res;
-}
+      base operator - (const base &c) const{
+         return{a - c.a, b - c.b};
+      }
+
+      base operator * (const base &c) const{
+         return{a * c.a - b * c.b, a * c.b + b * c.a};
+      }
+   };
+
+   void fft(vector<base> &p, bool inv = false){
+      int n = p.size(), j = 0;
+
+      for (int i = 1; i < n - 1; i++){
+         for (int k= n >> 1; (j ^= k)< k; k >>= 1){}
+         if (i < j) swap(p[i], p[j]);
+      }
+
+      for (int len = 2; len <= n; len <<= 1){
+         double ang = 2 * PI / len * (inv ? 1 : -1);
+         base wn(cos(ang), sin(ang));
+
+         for (int i = 0; i < n; i += len){
+            base w(1);
+            for (int j = 0; j < len / 2; j++){
+               base u = p[i + j];
+               base v = p[i + j + len / 2] * w;
+
+               p[i + j] = u + v;
+               p[i + j + len / 2] = u - v;
+
+               w = w * wn;
+            }
+         }
+      }
+
+      if (inv){
+         for (auto &x : p){
+            x.a /= n, x.b /= n;
+         }
+      }
+   }
+
+   vector<i64> mul(const vector<i64> &a, const vector<i64> &b){
+      if (a.empty() || b.empty()) return{};
+
+      int n = a.size(), m = b.size(), t = n + m - 1, sz = 1;
+      while (sz < t) sz <<= 1;
+
+      vector<base> x(sz), y(sz);
+
+      for (int i = 0; i < n; i++) x[i].a = a[i];
+      for (int i = 0; i < m; i++) y[i].a = b[i];
+
+      fft(x), fft(y);
+
+      for (int i = 0; i < sz; i++) x[i] = x[i] * y[i];
+
+      fft(x, true);
+
+      vector<i64> res(t);
+      for (int i = 0; i < t; i++) res[i] = llround(x[i].a);
+
+      return res;
+   }
+};

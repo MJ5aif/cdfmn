@@ -1,7 +1,11 @@
+/*
+    backp  : Stores previous pattern IDs in the match chain.(no previous pattern return -1)
+    find() : Returns matches grouped by ending position.
+    findAll(): Returns all pattern IDs grouped by starting position.
+*/
 struct AhoCorasick {
   enum {alpha = 26, first = 'A'}; // change this!
   struct Node {
-    // (nmatches is optional)
     int back, next[alpha], start = -1, end = -1, nmatches = 0;
     Node(int v) { memset(next, v, sizeof(next)); }
   };
