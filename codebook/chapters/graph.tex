@@ -25,19 +25,12 @@ Graph must be \textbf{cleared} between test cases. \\
 
 \code{LCA in O(1) sparse table}{graph/lca.cpp}
 
-\code{SCC (Nahdi)}{graph/scc_nahdi.cpp}
-
-% Nahdi's 
-\codeWithDescription{SCC}{graph/scc_murad_bhai.cpp}
-[Finds strongly connected components in a directed graph. 
-If vertices $u, v$ belong to the same component, $u$ and $v$ is reachable from each other.
-\texttt{get\_sccs(graph)} finds all components.
-\texttt{sccs} contains the components in reverse topological order. comp[i] holds the component
-index of node $i$ (a component only has edges to components with lower index).
-ncomps contains the number of components. \\
+\codeWithDescription{SCC (Kosaraju)}{graph/kosaraju.cpp}
+[Finds strongly connected components in a directed graph. \textbf{1-indexed}.
+Construct \texttt{Kosaraju(n)}, add edges with \texttt{add\_edge(u, v)}, then call \texttt{build()} to get the number of components.
+\texttt{comp[u]} stores the component ID of vertex $u$. \\
 \textbf{Time:} {$O(E+V)$}]
 
-\code{Kosaraju}{graph/kosaraju.cpp}
 \code{HLD}{graph/hld.cpp}
 \code{Centroid Decomposition}{graph/cd.cpp}
 \code{Arpa's Trick}{graph/arpas_trick.cpp}
@@ -45,5 +38,3 @@ ncomps contains the number of components. \\
 \code{Two-Edge-Connected Components}{graph/2cc.cpp}
 
 \code{Floyd Warshall}{graph/floyd_warshall.cpp}
-
-\code{HLD (Nahdi)}{graph/hld_nahdi.cpp}
