@@ -63,7 +63,7 @@ struct PrefixXorBasis {
     return x;
   }
 
-  // shortcut: count/sum shifts and results must fit int64_t; use modular or wider arithmetic for larger ranges.
+  // count/sum shifts and results must fit int64_t; use modular or wider arithmetic for larger ranges.
   int64_t cntxor(int64_t x, int L, int range_len) {
     if (!possible(x, L)) return 0;
     return (1LL << (range_len - size(L)));
@@ -77,6 +77,20 @@ struct PrefixXorBasis {
         tmp |= basis[i];
       }
     }
+    
     return tmp * (1LL << (range_len - 1));
+  }
+
+  int64_t kth(int64_t k) {
+    int64_t sz = size();
+    if (k > (1LL << sz)) return -1;
+    k--;
+    int64_t ans = 0;
+    for (int64_t i = 0; i < sz; i++) {
+      if (k >> i & 1) {
+        ans ^= basis[i];
+      }
+    }
+    return ans;
   }
 };
