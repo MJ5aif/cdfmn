@@ -1,13 +1,29 @@
-bool merge(ll a1, ll m1, ll a2, ll m2, ll& res, ll& mod){
-  ll x, y, g = extgcd(m1, m2, x, y);
-  if ((a2 - a1) % g != 0) return false;
-  ll m2g = m2 / g;
-  ll t = (ll)((__int128)((a2 - a1) / g % m2g) * (x % m2g) % m2g);
-  if (t < 0) t += m2g;
-  __int128 lcm_mod = (__int128)(m1 / g) * m2;
-  __int128 tmp = (__int128)a1 + (__int128)m1 * t;
-  res = (ll)(tmp % lcm_mod);
-  if (res < 0) res += (ll)lcm_mod;
-  mod = (ll)lcm_mod;
-  return true;
+array<T, 2> CRT(T a1, T m1, T a2, T m2){
+   T p, q;
+   T g = extended_euclid(m1, m2, p, q);
+   
+   if (a1 % g != a2 % g) return {0, -1};
+   
+   T m = (m1 / g) * m2; 
+   p = (p % m + m) % m;
+   q = (q % m + m) % m;
+   
+   T res = (p * a2 % m * (m1 / g) % m + q * a1 % m * (m2 / g) % m) % m;
+   return {res, m};
+}
+
+array<int, 2> intersect(int a1, int d1, int a2, int d2) {
+   auto combined = CRT(a1 % d1, d1, a2 % d2, d2);
+   int a = (int)combined[0];
+   int d = (int)combined[1];
+   
+   if (d == -1) return {0, 0}; 
+   
+   int st = max(a1, a2);
+   
+   if (a < st) {
+      a += ((st - a + d - 1) / d) * d;
+   }
+   
+   return {a, d};
 }
