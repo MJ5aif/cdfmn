@@ -188,7 +188,7 @@
 % Team name at top left and page number at top right
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\texttt{\$code\_dont\_f4il\_me\_now\$}}
+\fancyhead[L]{\ifnum\value{page}>1\texttt{\$code\_dont\_f4il\_me\_now\$}\fi}
 \fancyhead[R]{\thepage}
 
 \renewcommand{\headrulewidth}{0pt}
@@ -200,7 +200,7 @@
 
 \fancypagestyle{plain}{%
  \fancyhf{}
- \fancyhead[L]{\texttt{\$code\_dont\_f4il\_me\_now\$}}
+ \fancyhead[L]{\ifnum\value{page}>1\texttt{\$code\_dont\_f4il\_me\_now\$}\fi}
  \fancyhead[R]{\thepage}
 }
 
