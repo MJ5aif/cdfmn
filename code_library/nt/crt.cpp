@@ -27,3 +27,23 @@ array<int, 2> intersect(int a1, int d1, int a2, int d2) {
    
    return {a, d};
 }
+
+T norm(T a, T m) {
+   a %= m;
+   return a < 0 ? a + m : a;
+}
+
+// Solves x ≡ a[i] (mod m[i]) for i = 0..n-1
+// Returns {x, lcm}, or {0, -1} if no solution exists
+array<T, 2> CRT_all(const vector<int64_t>& a, const vector<int64_t>& m) {
+   T cur_a = 0, cur_m = 1;
+   for (int i = 0; i < (int)a.size(); i++) {
+      T ai = norm(a[i], m[i]);
+      auto [nxt_a, nxt_m] = CRT(cur_a, cur_m, ai, m[i]);
+      if (nxt_m == -1) return {0, -1};
+      cur_a = nxt_a;
+      cur_m = nxt_m;
+   }
+   return {cur_a, cur_m};
+}
+
