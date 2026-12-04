@@ -1,32 +1,46 @@
+template <class T = int32_t>
 struct LCA {
-  int t = 0, k = 0;
-  vector<int> tin, tout;
-  vector<vector<int>> st;
-  vector<vector<int>>& tree;
-  LCA(vector<vector<int>>& tree) : tree(tree) {
-    int n = tree.size();
-    tin.assign(n, 0); tout.assign(n, 0);
-    k = __lg(2 * n - 1);
-    st.assign(n, vector<int>(k + 1));
-    dfs(1, 1);
-  }
-  void dfs(int u, int p) {
-    tin[u] = t++; st[u][0] = p;
-    for (int i = 1; i <= k; i++) st[u][i] = st[st[u][i-1]][i-1];
-    for (auto v : tree[u]) if (v != p) dfs(v, u);
-    tout[u] = t++;
-  }
-  bool is_anc(int a, int b) { return tin[a] < tin[b] && tout[a] > tout[b]; }
-  int get(int a, int b) {
-    if (a == b) return a;
-    if (is_anc(a, b)) return a;
-    if (is_anc(b, a)) return b;
-    for (int i = k; i >= 0; i--) if (!is_anc(st[a][i], b)) a = st[a][i];
-    return st[a][0];
-  }
-  int get_anc(int u, int n) { // n-th ancestor
-    for (int i = 0; n > 0; i++)
-      if (n & (1 << i)) u = st[u][i], n ^= (1 << i);
-    return u;
-  }
+   T n;
+   vector<vector<T>> g;
+   vector<T> dep, tin;
+   vector<array<T, 2>> eu;
+   vector<vector<array<T, 2>>> st;
+ 
+   LCA(T n) : n(n), g(n + 1), dep(n + 1), tin(n + 1) {}
+ 
+   void add_edge(T u, T v) {
+      g[u].push_back(v);
+      g[v].push_back(u);
+   }
+ 
+   void dfs(T u, T p, T d) {
+      dep[u] = d;
+      tin[u] = eu.size();
+      eu.push_back({d, u});
+      for (T v : g[u]) if (v != p) {
+         dfs(v, u, d + 1);
+         eu.push_back({d, u});
+      }
+   }
+ 
+   void build(T root = 1) {
+      eu.clear();
+      dfs(root, 0, 0);
+      T m = eu.size(), K = __lg(m) + 1;
+      st.assign(K, eu);
+      for (T k = 1; k < K; k++){
+         for (T i = 0; i + (1 << k) <= m; i++){
+            st[k][i] = min(st[k - 1][i], st[k - 1][i + (1 << (k - 1))]);
+         }
+      }
+   }
+ 
+   T lca(T u, T v) {
+      T l = tin[u], r = tin[v];
+      if (l > r) swap(l, r);
+      T k = __lg(r - l + 1);
+      return min(st[k][l], st[k][r - (1 << k) + 1])[1];
+   }
+ 
+   T dist(T u, T v) { return dep[u] + dep[v] - 2 * dep[lca(u, v)]; }
 };
