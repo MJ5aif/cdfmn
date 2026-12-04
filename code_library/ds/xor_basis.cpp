@@ -2,7 +2,7 @@ const int LOG_K = 60;  // Adjust as needed
 struct XorBasis {
   vector<int64_t> basis;
   int64_t N = 0, tmp = 0;
-  void add(int64_t x) {
+  void add(int64_t x){
     N++; tmp |= x;
     for (auto& i : basis) x = min(x, x ^ i);
     if (!x) return;
@@ -10,18 +10,18 @@ struct XorBasis {
     basis.push_back(x);
     sort(basis.begin(), basis.end());
   }
-  int64_t size() { return basis.size(); }
-  void clear() { N = 0; tmp = 0; basis.clear(); }
-  bool minxor(int64_t x) {
+  int64_t size(){ return basis.size(); }
+  void clear(){ N = 0; tmp = 0; basis.clear(); }
+  bool minxor(int64_t x){
     for (auto& i : basis) x = min(x, x ^ i);  // for maxxor, return max
     return !x;  // for possible(x), return x;
   }
-  int64_t cntxor(int64_t x) {
+  int64_t cntxor(int64_t x){
     if (!possible(x)) return 0;
     return 1LL << (N - size());
   }
-  int64_t sumOfAll() { return tmp * (1LL << (N - 1)); }
-  int64_t kth(int64_t k) {
+  int64_t sumOfAll(){ return tmp * (1LL << (N - 1)); }
+  int64_t kth(int64_t k){
     int64_t sz = size();
     if (k > (1LL << sz)) return -1;
     k--;

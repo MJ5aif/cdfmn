@@ -1,10 +1,10 @@
 struct SuffixArray {
   vector<int> sa, lcp;
-  SuffixArray(string s, int lim = 256) {
+  SuffixArray(string s, int lim = 256){
     s.push_back(0); int n = s.size(), k = 0, a, b;
     vector<int> x(all(s)), y(n), ws(max(n, lim));
     sa = lcp = y; iota(all(sa), 0);
-    for (int j = 0, p = 0; p < n; j = max(1, j * 2), lim = p) {
+    for (int j = 0, p = 0; p < n; j = max(1, j * 2), lim = p){
       p = j; iota(all(y), n - j);
       for (int i = 0; i < n; i++) if (sa[i] >= j) y[p++] = sa[i] - j;
       fill(all(ws), 0);

@@ -2,28 +2,28 @@ const int N = 1e5 + 9;
 vector<int> g[N];
 int ans[N], col[N], sz[N], cnt[N];
 bool big[N];
-void dfs(int u, int p) {
+void dfs(int u, int p){
     sz[u] = 1;
-    for (auto v : g[u]) {
+    for (auto v : g[u]){
         if (v == p) continue;
         dfs(v, u);
         sz[u] += sz[v];
     }
 }
-void add(int u, int p, int x) {
+void add(int u, int p, int x){
     cnt[col[u]] += x;
-    for (auto v : g[u]) {
+    for (auto v : g[u]){
         if (v == p || big[v] == 1) continue;
         add(v, u, x);
     }
 }
-void dsu(int u, int p, bool keep) {
+void dsu(int u, int p, bool keep){
     int bigchild = -1, mx = -1;
-    for (auto v : g[u]) {
+    for (auto v : g[u]){
         if (v == p) continue;
         if (sz[v] > mx) mx = sz[v], bigchild = v;
     }
-    for (auto v : g[u]) {
+    for (auto v : g[u]){
         if (v == p || v == bigchild) continue;
         dsu(v, u, 0);
     }

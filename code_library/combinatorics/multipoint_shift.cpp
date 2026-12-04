@@ -1,5 +1,5 @@
 int fact[N], ifact[N];
-vector<int> shift(vector<int> &f, int c) { //f(x + c)
+vector<int> shift(vector<int> &f, int c){ //f(x + c)
   int n=(int)f.size();
   precompute(n + n - 1);
   vector<int> a = f; a.resize(lim);

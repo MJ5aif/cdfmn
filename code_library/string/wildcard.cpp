@@ -1,6 +1,6 @@
 //find occurrences of t in s where '?'s are automatically matched with any character
 //res[i + m - 1] = sum_j=0 to m - 1_{s[i + j] * t[j] * (s[i + j] - t[j])^2
-vector<int> string_matching(string &s, string &t) {
+vector<int> string_matching(string &s, string &t){
   int n = s.size(), m = t.size();
   vector<int> s1(n), s2(n), s3(n);
   for(int i = 0; i < n; i++) s1[i] = s[i] == '?' ? 0 : s[i] - 'a' + 1; //assign any non zero number for non '?'s

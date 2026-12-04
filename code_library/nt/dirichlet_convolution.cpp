@@ -16,12 +16,12 @@ namespace Dirichlet {
   gp_hash_table<long long, mint> mp;
   mint dp[T], inv;
   int sz, spf[T], prime[T];
-  void init() {
+  void init(){
     memset(spf, 0, sizeof spf);
     phi[1] = 1; sz = 0;
-    for (int i = 2; i < T; i++) {
+    for (int i = 2; i < T; i++){
       if (spf[i] == 0) phi[i] = i - 1, spf[i] = i, prime[sz++] = i;
-      for (int j = 0; j < sz && i * prime[j] < T && prime[j] <= spf[i]; j++) {
+      for (int j = 0; j < sz && i * prime[j] < T && prime[j] <= spf[i]; j++){
         spf[i * prime[j]] = prime[j];
         if (i % prime[j] == 0) phi[i * prime[j]] = phi[i] * prime[j];
         else phi[i * prime[j]] = phi[i] * (prime[j] - 1);
@@ -31,18 +31,18 @@ namespace Dirichlet {
     for(int i = 1; i < T; i++) dp[i] = dp[i - 1] + phi[i] % mod;
     inv = 1; // g(1)
   }
-  mint p_c(long long n) {
+  mint p_c(long long n){
     if (n % 2 == 0) return n / 2 % mod * ((n + 1) % mod) % mod;
     return (n + 1) / 2 % mod * (n % mod) % mod;
   }
-  mint p_g(long long n) {
+  mint p_g(long long n){
     return n % mod;
   }
-  mint solve (long long x) {
+  mint solve (long long x){
     if (x < T) return dp[x];
     if (mp.find(x) != mp.end()) return mp[x];
     mint ans = 0;
-    for (long long i = 2, last; i <= x; i = last + 1) {
+    for (long long i = 2, last; i <= x; i = last + 1){
       last = x / (x / i);
       ans += solve (x / i) * (p_g(last) - p_g(i - 1));
     }

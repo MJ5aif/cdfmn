@@ -1,7 +1,6 @@
 // Primitive root modulo p (p must be prime) g is primitive if g^(phi/p_i) != 1 for all prime factors p_i of phi 
-constexpr int primitive_root(int p) {
+constexpr int primitive_root(int p){
    int x = p - 1, f[32] = {}, c = 0;
-
    for(int q = 2; q * q <= x; q++){
       if(x % q == 0){
          f[c++] = q;
@@ -9,7 +8,6 @@ constexpr int primitive_root(int p) {
       }
    }
    if(x > 1) f[c++] = x;
-
    for(int g = 2;; g++){
       bool ok = true;
       for(int i = 0; i < c; i++){
@@ -21,7 +19,6 @@ constexpr int primitive_root(int p) {
       if(ok) return g;
    }
 }
- 
 // Solve x to power k ≡ a (mod n), n prime Prints all solutions using primitive root + BSGS 
 void printDiscreteRoot(int k,int a,int n){
     if(a==0){cout<<"1\n0\n";return;}

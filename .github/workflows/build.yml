@@ -47,7 +47,7 @@ jobs:
                       with open(path, "r", encoding="utf-8", errors="ignore") as file:
                           lines = file.readlines()
                       cleaned = [
-                          line.replace("\t", "  ").rstrip() + "\n"
+                          line.replace("\t", "  ").replace(") {", "){").rstrip() + "\n"
                           for line in lines if line.strip() != ""
                       ]
                       with open(path, "w", encoding="utf-8") as file:

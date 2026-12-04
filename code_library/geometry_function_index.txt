@@ -22,74 +22,74 @@
   57 polar_sort
   62 polar_sort
   67 line
- 119 point_along_line
- 124 project_from_point_to_line
- 128 reflection_from_point_to_line
- 133 dist_from_point_to_line
- 137 is_point_on_seg
- 146 project_from_point_to_seg
- 155 dist_from_point_to_seg
- 159 is_parallel
- 168 are_lines_same
- 173 angle_bisector
- 178 point_line_relation
- 185 line_line_intersection
- 194 seg_seg_intersection
- 207 seg_seg_intersection_inside
- 219 seg_line_relation
- 227 seg_line_intersection
- 234 dist_from_seg_to_seg
- 241 dist_from_point_to_ray
- 248 ray_ray_intersection
- 257 ray_ray_distance
- 263 circle
- 295 circle_point_relation
- 302 circle_line_relation
- 310 circle_line_intersection
- 325 circle_circle_relation
- 335 circle_circle_intersection
- 349 get_circle
+ 121 point_along_line
+ 126 project_from_point_to_line
+ 130 reflection_from_point_to_line
+ 135 dist_from_point_to_line
+ 139 is_point_on_seg
+ 148 project_from_point_to_seg
+ 157 dist_from_point_to_seg
+ 161 is_parallel
+ 171 are_lines_same
+ 176 angle_bisector
+ 181 point_line_relation
+ 188 line_line_intersection
+ 197 seg_seg_intersection
+ 210 seg_seg_intersection_inside
+ 222 seg_line_relation
+ 232 seg_line_intersection
+ 239 dist_from_seg_to_seg
+ 247 dist_from_point_to_ray
+ 254 ray_ray_intersection
+ 264 ray_ray_distance
+ 270 circle
+ 303 circle_point_relation
+ 310 circle_line_relation
+ 318 circle_line_intersection
+ 334 circle_circle_relation
+ 345 circle_circle_intersection
  359 get_circle
- 386 circle_circle_area
- 396 tangent_lines_from_point
- 413 tangents_lines_from_circle
- 432 CircleUnion
- 530 area_of_triangle
- 534 is_point_in_triangle
- 543 perimeter
- 548 area
- 557 centroid
- 569 get_direction
- 578 geometric_median
- 608 convex_hull
- 634 is_convex
- 647 is_point_in_convex
- 663 is_point_on_polygon
- 671 winding_number
- 686 is_point_in_polygon
- 694 extreme_vertex
- 717 diameter
- 735 width
- 748 minimum_enclosing_rectangle
- 773 minimum_enclosing_circle
- 796 cut
- 815 polygon_line_intersection
- 847 convex_line_intersection
- 872 point_poly_tangent
- 901 tangents_from_point_to_polygon
- 909 dist_from_point_to_polygon
- 933 dist_from_polygon_to_line
- 943 dist_from_polygon_to_polygon
- 954 maximum_dist_from_polygon_to_polygon
- 977 rat
- 980 polygon_union
-1021 HP
-1043 check
-1050 half_plane_intersection
-1079 reorder_polygon
-1088 _triangle_circle_intersection
-1121 polygon_circle_intersection
-1136 maximum_circle_cover
-1176 maximum_inscribed_circle
-1201 triangulate
-1230 get_maximum_polygon_area_for_given_lengths
+ 369 get_circle
+ 397 circle_circle_area
+ 407 tangent_lines_from_point
+ 424 tangents_lines_from_circle
+ 443 CircleUnion
+ 537 area_of_triangle
+ 541 is_point_in_triangle
+ 550 perimeter
+ 556 area
+ 566 centroid
+ 579 get_direction
+ 589 geometric_median
+ 625 convex_hull
+ 651 is_convex
+ 665 is_point_in_convex
+ 683 is_point_on_polygon
+ 691 winding_number
+ 706 is_point_in_polygon
+ 715 extreme_vertex
+ 741 diameter
+ 759 width
+ 772 minimum_enclosing_rectangle
+ 798 minimum_enclosing_circle
+ 821 cut
+ 841 polygon_line_intersection
+ 874 convex_line_intersection
+ 900 point_poly_tangent
+ 933 tangents_from_point_to_polygon
+ 940 dist_from_point_to_polygon
+ 965 dist_from_polygon_to_line
+ 975 dist_from_polygon_to_polygon
+ 986 maximum_dist_from_polygon_to_polygon
+1009 rat
+1012 polygon_union
+1053 HP
+1077 check
+1084 half_plane_intersection
+1113 reorder_polygon
+1122 _triangle_circle_intersection
+1154 polygon_circle_intersection
+1170 maximum_circle_cover
+1212 maximum_inscribed_circle
+1238 triangulate
+1268 get_maximum_polygon_area_for_given_lengths

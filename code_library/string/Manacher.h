@@ -7,12 +7,12 @@
 */
 struct Manacher {
   vector<int> p[2];
-  Manacher(string s) {
+  Manacher(string s){
     int n = s.size();
     p[0].resize(n + 1);
     p[1].resize(n);
-    for (int z = 0; z < 2; z++) {
-      for (int i = 0, l = 0, r = 0; i < n; i++) {
+    for (int z = 0; z < 2; z++){
+      for (int i = 0, l = 0, r = 0; i < n; i++){
         int t = r - i + !z;
         if (i < r) p[z][i] = min(t, p[z][l + t]);
         int L = i - p[z][i], R = i + p[z][i] - !z;
@@ -22,7 +22,7 @@ struct Manacher {
       }
     }
   }
-  bool is_palindrome(int l, int r) {
+  bool is_palindrome(int l, int r){
     int mid = (l + r + 1) / 2, len = r - l + 1;
     return 2 * p[len % 2][mid] + len % 2 >= len;
   }

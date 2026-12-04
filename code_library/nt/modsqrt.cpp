@@ -1,4 +1,4 @@
-ll sqrt(ll a, ll p) {
+ll sqrt(ll a, ll p){
 	a %= p; if (a < 0) a += p;
 	if (a == 0) return 0;
 	assert(modpow(a, (p-1)/2, p) == 1); // else no solution
@@ -12,7 +12,7 @@ ll sqrt(ll a, ll p) {
 	while (modpow(n, (p - 1) / 2, p) != p - 1) ++n;
 	ll x = modpow(a, (s + 1) / 2, p);
 	ll b = modpow(a, s, p), g = modpow(n, s, p);
-	for (;; r = m) {
+	for (;; r = m){
 		ll t = b;
 		for (m = 0; m < r && t != 1; ++m)
 			t = t * t % p;
