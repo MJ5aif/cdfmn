@@ -1,24 +1,30 @@
-struct Node {
-  int u;
-  ll dist;
-  bool operator<(const Node& v) const { return dist > v.dist; }
-};
-vector<ll> dijkstra(int start, vector<VPI>& adj){
-  vector<ll> dis(adj.size(), INFL);
-  priority_queue<Node> q;
-  dis[start] = 0;
-  q.push({start, 0});
-  while (!q.empty()){
-    Node node = q.top();
-    int u = node.u;
-    q.pop();
-    if (dis[u] < node.dist) continue;
-    for (auto e : adj[u]){
-      if (node.dist + e.ss < dis[e.ff]){
-        dis[e.ff] = node.dist + e.ss;
-        q.push({e.ff, dis[e.ff]});
+const int inf = int(1e17);
+vector<int> SP(int source, const vector<vector<array<int, 2>>>& g) {
+   int n = g.size();
+   vector<int> dis(n, inf);
+   
+   priority_queue<array<int, 2>, vector<array<int, 2>>, greater<array<int, 2>>> pq;
+   
+   dis[source] = 0;
+   pq.push({0, source});
+   
+   while (!pq.empty()) {
+      int d = pq.top()[0]; 
+      int u = pq.top()[1]; 
+      pq.pop();
+
+      if (d > dis[u]) continue;
+
+      for (const auto& edge : g[u]) {
+         int v = edge[0]; 
+         int w = edge[1]; 
+         
+         if (dis[u] + w < dis[v]) {
+            dis[v] = dis[u] + w;
+            pq.push({dis[v], v});
+         }
       }
-    }
-  }
-  return dis;
+   }
+   
+   return dis;
 }
