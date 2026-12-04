@@ -1,4 +1,4 @@
-int Gauss(Mat a, vector<int> &ans){
+int Gauss(Mat a, vector<int>& ans){
   int n = a.n, m = a.m - 1;
   vector<int> pos(m, -1);
   int free_var = 0;
@@ -6,7 +6,8 @@ int Gauss(Mat a, vector<int> &ans){
   int rank = 0;
   for (int col = 0, row = 0; col < m && row < n; col++){
     int mx = row;
-    for (int k = row; k < n; k++) if (a.a[k][col] > a.a[mx][col]) mx = k;
+    for (int k = row; k < n; k++)
+      if (a.a[k][col] > a.a[mx][col]) mx = k;
     if (a.a[mx][col] == 0) continue;
     for (int j = col; j <= m; j++) swap(a.a[mx][j], a.a[row][j]);
     pos[col] = row;
@@ -19,12 +20,14 @@ int Gauss(Mat a, vector<int> &ans){
         }
       }
     }
-    row++; ++rank;
+    row++;
+    ++rank;
   }
   ans.assign(m, 0);
   for (int i = 0; i < m; i++){
     if (pos[i] == -1) free_var++;
-    else ans[i] = (1LL * a.a[pos[i]][m] * power(a.a[pos[i]][i], mod - 2)) % mod;
+    else
+      ans[i] = (1LL * a.a[pos[i]][m] * power(a.a[pos[i]][i], mod - 2)) % mod;
   }
   for (int i = 0; i < n; i++){
     long long val = 0;

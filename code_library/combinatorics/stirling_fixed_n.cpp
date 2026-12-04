@@ -6,11 +6,10 @@ vector<int> range_mul(int n){
   if (n & 1){
     vector<int> f = range_mul(n - 1);
     f.push_back(0);
-    for (int i = (int)f.size()-1; i; --i) f[i] = (f[i - 1] + (long long) n * f[i]) % mod;
-    f[0] = (long long) f[0] * n % mod;
+    for (int i = (int)f.size() - 1; i; --i) f[i] = (f[i - 1] + (long long)n * f[i]) % mod;
+    f[0] = (long long)f[0] * n % mod;
     return f;
-  } 
-  else {
+  } else {
     int n_ = n >> 1;
     vector<int> f = range_mul(n_);
     vector<int> tmp = shift(f, n_);

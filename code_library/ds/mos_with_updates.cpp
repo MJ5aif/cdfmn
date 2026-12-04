@@ -6,7 +6,9 @@ struct mos_update {
   void del(int ind, int end, int L, int R){ /* ... */ }
   void apply(int pos, int val, int L, int R){
     if (L <= pos && pos <= R){
-      del(pos, -1, L, R); a[pos] = val; add(pos, -1, L, R);
+      del(pos, -1, L, R);
+      a[pos] = val;
+      add(pos, -1, L, R);
     } else {
       a[pos] = val;
     }
@@ -27,12 +29,30 @@ struct mos_update {
     });
     for (int qi : s){
       int ql = Q[qi][0], qr = Q[qi][1], qt = Q[qi][2];
-      while (T < qt){ apply(U[T][0], U[T][2], L, R); T++; }
-      while (T > qt){ --T; apply(U[T][0], U[T][1], L, R); }
-      while (L > ql){ --L; add(L, 0, L, R); }
-      while (R < qr){ ++R; add(R, 1, L, R); }
-      while (L < ql){ del(L, 0, L, R); L++; }
-      while (R > qr){ del(R, 1, L, R); R--; }
+      while (T < qt){
+        apply(U[T][0], U[T][2], L, R);
+        T++;
+      }
+      while (T > qt){
+        --T;
+        apply(U[T][0], U[T][1], L, R);
+      }
+      while (L > ql){
+        --L;
+        add(L, 0, L, R);
+      }
+      while (R < qr){
+        ++R;
+        add(R, 1, L, R);
+      }
+      while (L < ql){
+        del(L, 0, L, R);
+        L++;
+      }
+      while (R > qr){
+        del(R, 1, L, R);
+        R--;
+      }
       res[qi] = ans;
     }
     return res;

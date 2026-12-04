@@ -1,19 +1,19 @@
 /// USAGE
-adj.resize(n+1);
-for(int i = 0; i < edges.size(); i++){
+adj.resize(n + 1);
+for (int i = 0; i < edges.size(); i++){
   auto [u, v] = edges[i];
   adj[u].push_back({v, i});
-  adj [v].push_back({u, i});
+  adj[v].push_back({u, i});
 }
 vector<vector<int>> components;
 bicomps(n, [&](vi& comp){
   components.push_back(comp);
 });
 ///////////////////////////////////
-vector<vector<pair<int,int>>> adj;   // adj[u] = {(v, edge_id), ...}
+vector<vector<pair<int, int>>> adj;  // adj[u] = {(v, edge_id), ...}
 vector<int> num, isArt;
-vector<pair<int,int>> bridges;      // {u, v} for each bridge
-vector<int> st;           // edge stack
+vector<pair<int, int>> bridges;  // {u, v} for each bridge
+vector<int> st;                  // edge stack
 int Time = 0;
 template <class F>
 int dfs(int at, int par, F& f){
@@ -24,7 +24,7 @@ int dfs(int at, int par, F& f){
     if (e == par) continue;
     if (num[y]){
       top = min(top, num[y]);
-      if (num[y] < me) st.push_back(e);   // back edge
+      if (num[y] < me) st.push_back(e);  // back edge
     } else {
       children++;
       int si = st.size();
@@ -47,12 +47,14 @@ int dfs(int at, int par, F& f){
 }
 template <class F>
 void bicomps(int n, F f){
-  adj.resize(n+1);
-  num.clear(); isArt.clear();
-  num.assign(n+1, 0);
-  isArt.assign(n+1, 0);
+  adj.resize(n + 1);
+  num.clear();
+  isArt.clear();
+  num.assign(n + 1, 0);
+  isArt.assign(n + 1, 0);
   bridges.clear();
   st.clear();
   Time = 0;
-  for(int i = 0; i < n; i++) if (!num[i]) dfs(i, -1, f);
+  for (int i = 0; i < n; i++)
+    if (!num[i]) dfs(i, -1, f);
 }

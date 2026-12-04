@@ -1,4 +1,4 @@
-void FMT(vector<int> &a, bool inv){
+void FMT(vector<int>& a, bool inv){
   int n = (int)a.size() - 1;
   vector<int> primes;
   vector<bool> is_p(n + 1, true);
@@ -9,8 +9,10 @@ void FMT(vector<int> &a, bool inv){
     }
   }
   for (int p : primes){
-    if (!inv) for (int i = n / p; i >= 1; i--) a[i] += a[i * p];  // GCD
-    else for (int i = 1; i <= n / p; i++) a[i] -= a[i * p];
+    if (!inv)
+      for (int i = n / p; i >= 1; i--) a[i] += a[i * p];  // GCD
+    else
+      for (int i = 1; i <= n / p; i++) a[i] -= a[i * p];
     // if (!inv) for (int i = 1; i <= n / p; i++) a[i * p] += a[i]; /// LCM
     // else      for (int i = n / p; i >= 1; i--) a[i * p] -= a[i]; /// LCM
   }

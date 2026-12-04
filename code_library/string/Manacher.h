@@ -3,7 +3,7 @@
     p[0][i] = same for even, it considers the right center
     e.g. for s = "abbabba", p[1][3] = 3, p[0][2] = 2
     like aabaa =  a . a . b . a . a
-                  1 2 1 0 5 0 1 2 1 
+                  1 2 1 0 5 0 1 2 1
 */
 struct Manacher {
   vector<int> p[2];
@@ -16,7 +16,7 @@ struct Manacher {
         int t = r - i + !z;
         if (i < r) p[z][i] = min(t, p[z][l + t]);
         int L = i - p[z][i], R = i + p[z][i] - !z;
-        while (L >= 1 && R + 1 < n && s[L - 1] == s[R + 1]) 
+        while (L >= 1 && R + 1 < n && s[L - 1] == s[R + 1])
           p[z][i]++, L--, R++;
         if (R > r) l = L, r = R;
       }

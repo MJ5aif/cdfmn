@@ -1,5 +1,11 @@
 BasedOnStyle: Google
 IndentWidth: 2
+TabWidth: 2
+UseTab: Never
+FixNamespaceComments: false
+ColumnLimit: 0
 BreakBeforeBraces: Attach
 AllowShortFunctionsOnASingleLine: All
+AllowShortIfStatementsOnASingleLine: Always
+AllowShortLoopsOnASingleLine: true
 MaxEmptyLinesToKeep: 0

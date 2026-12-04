@@ -1,19 +1,21 @@
-class Kosaraju{
-  public:
+class Kosaraju {
+ public:
   int n;
   vector<vector<int32_t>> g, rg;
-  vector<int32_t> comp,order,sz; vector<bool> vis;
+  vector<int32_t> comp, order, sz;
+  vector<bool> vis;
   void dfs1(int u){
     vis[u] = true;
     for (int v : g[u]){
-      if(!vis[v]) dfs1(v);
+      if (!vis[v]) dfs1(v);
     }
     order.push_back(u);
   }
   void dfs2(int u, int c){
-    comp[u] = c; sz[comp[u]]++;
+    comp[u] = c;
+    sz[comp[u]]++;
     for (auto& v : rg[u]){
-      if(comp[v] == -1) dfs2(v, c);
+      if (comp[v] == -1) dfs2(v, c);
     }
   }
   Kosaraju(int n) : n(n){
@@ -36,7 +38,7 @@ class Kosaraju{
     int scc = 0;
     for (int u : order){
       if (comp[u] == -1){
-        dfs2(u, ++scc); 
+        dfs2(u, ++scc);
       }
     }
     return scc;

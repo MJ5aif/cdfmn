@@ -5,8 +5,12 @@ int Det(Mat a){
   int det = 1;
   for (int col = 0, row = 0; col < n && row < n; col++){
     int mx = row;
-    for (int k = row; k < n; k++) if (a.a[k][col] > a.a[mx][col]) mx = k;
-    if (a.a[mx][col] == 0){ det = 0; continue; }
+    for (int k = row; k < n; k++)
+      if (a.a[k][col] > a.a[mx][col]) mx = k;
+    if (a.a[mx][col] == 0){
+      det = 0;
+      continue;
+    }
     for (int j = col; j < n; j++) swap(a.a[mx][j], a.a[row][j]);
     if (row != mx) det = (det == 0 ? 0 : mod - det);
     det = 1LL * det * a.a[row][col] % mod;

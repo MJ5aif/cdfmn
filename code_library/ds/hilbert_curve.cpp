@@ -1,4 +1,4 @@
-int K = 17; // adjust
+int K = 17;  // adjust
 inline uint64_t hilbertOrder(int x, int y){
   uint64_t r = 0;
   for (int s = 1 << (K - 1); s; s >>= 1){

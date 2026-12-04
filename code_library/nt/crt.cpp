@@ -1,4 +1,4 @@
-bool merge(ll a1, ll m1, ll a2, ll m2, ll &res, ll &mod){
+bool merge(ll a1, ll m1, ll a2, ll m2, ll& res, ll& mod){
   ll x, y, g = extgcd(m1, m2, x, y);
   if ((a2 - a1) % g != 0) return false;
   ll m2g = m2 / g;

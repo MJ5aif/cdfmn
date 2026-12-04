@@ -7,13 +7,15 @@ vl convMod(const vl& a, const vl& b){
   vector<C> fa(n), fb(n), outs(n), outl(n);
   for (int i = 0; i < (int)a.size(); i++) fa[i] = C((int)a[i] / cut, (int)a[i] % cut);
   for (int i = 0; i < (int)b.size(); i++) fb[i] = C((int)b[i] / cut, (int)b[i] % cut);
-  fft(fa); fft(fb);
+  fft(fa);
+  fft(fb);
   for (int i = 0; i < n; i++){
     int j = -i & (n - 1);
     outl[j] = (fa[i] + conj(fa[j])) * fb[i] / (2.0 * n);
     outs[j] = (fa[i] - conj(fa[j])) * fb[i] / (2.0 * n) / C(0, 1);
   }
-  fft(outl); fft(outs);
+  fft(outl);
+  fft(outs);
   for (int i = 0; i < (int)res.size(); i++){
     long long av = llround(real(outl[i]));
     long long bv = llround(imag(outl[i])) + llround(real(outs[i]));

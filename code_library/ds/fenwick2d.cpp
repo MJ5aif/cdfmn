@@ -1,6 +1,7 @@
 struct FT2 {
-  int n; vector<FT> ft;
-  vector<vector<int>> ys; 
+  int n;
+  vector<FT> ft;
+  vector<vector<int>> ys;
   FT2(int limx) : n(limx + 1), ys(limx + 1){}
   void fakeUpdate(int x, int y){
     for (; x < n; x += x & -x){
@@ -16,7 +17,7 @@ struct FT2 {
     }
   }
   int ind(int x, int y){
-    return upper_bound(ys[x].begin(), ys[x].end(), y) - ys[x].begin(); 
+    return upper_bound(ys[x].begin(), ys[x].end(), y) - ys[x].begin();
   }
   void update(int x, int y, ll dif){
     for (; x < n; x += x & -x)
@@ -30,7 +31,7 @@ struct FT2 {
     return sum;
   }
   ll query(int x1, int y1, int x2, int y2){
-    return query(x2,y2) - query(x1-1, y2) -
-        query(x2, y1-1) + query(x1-1, y1-1);
+    return query(x2, y2) - query(x1 - 1, y2) -
+           query(x2, y1 - 1) + query(x1 - 1, y1 - 1);
   }
 };

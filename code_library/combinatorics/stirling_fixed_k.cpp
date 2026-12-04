@@ -2,7 +2,7 @@
 // O(n log^2 n)
 vector<int> stirling(int n, int k){
   assert(k <= n);
-  vector<int> a(n); // sum c(i) / i! x^i, c(i) = (i - 1)!
+  vector<int> a(n);  // sum c(i) / i! x^i, c(i) = (i - 1)!
   a[0] = 0;
   for (int i = 1; i < n; i++){
     a[i] = POW(i, mod - 2);

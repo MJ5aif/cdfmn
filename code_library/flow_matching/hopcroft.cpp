@@ -16,7 +16,8 @@ int hopcroft(int n, int m, vector<vector<int>>& g, vector<int>& l){
     for (int u = 1; u <= n; ++u)
       if (!l[u]) q.push(u), d[u] = 0;
     while (!q.empty()){
-      int u = q.front(); q.pop();
+      int u = q.front();
+      q.pop();
       for (int v : g[u]){
         if (d[r[v]] != n + 2) continue;
         if (r[v]) q.push(r[v]);

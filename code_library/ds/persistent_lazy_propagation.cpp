@@ -14,7 +14,7 @@ struct PST {
   }
   int build(int b, int e){
     int cur = ++T;
-    if(b == e) return cur;
+    if (b == e) return cur;
     int mid = b + e >> 1;
     lc = build(b, mid);
     rc = build(mid + 1, e);
@@ -26,12 +26,15 @@ struct PST {
     t[cur].val += (ll)(e - b + 1) * v;
   }
   void push(int cur, int b, int e){
-    if(!t[cur].lazy) return;
-    if(b != e){
+    if (!t[cur].lazy) return;
+    if (b != e){
       int mid = b + e >> 1;
-      int nlc = ++T; t[nlc] = t[lc];
-      int nrc = ++T; t[nrc] = t[rc];
-      lc = nlc; rc = nrc;
+      int nlc = ++T;
+      t[nlc] = t[lc];
+      int nrc = ++T;
+      t[nrc] = t[rc];
+      lc = nlc;
+      rc = nrc;
       apply(lc, b, mid, t[cur].lazy);
       apply(rc, mid + 1, e, t[cur].lazy);
     }
@@ -40,33 +43,33 @@ struct PST {
   int upd(int pre, int b, int e, int i, int j, ll v){
     int cur = ++T;
     t[cur] = t[pre];
-    if(i <= b && e <= j){
+    if (i <= b && e <= j){
       apply(cur, b, e, v);
       return cur;
     }
     push(cur, b, e);
     int mid = b + e >> 1;
-    if(i <= mid) lc = upd(lc, b, mid, i, j, v);
-    if(j > mid) rc = upd(rc, mid + 1, e, i, j, v);
+    if (i <= mid) lc = upd(lc, b, mid, i, j, v);
+    if (j > mid) rc = upd(rc, mid + 1, e, i, j, v);
     pull(cur);
     return cur;
   }
   // Propagating query
   ll query(int cur, int b, int e, int i, int j){
-    if(!cur || b > j || e < i) return 0;
-    if(i <= b && e <= j) return t[cur].val;
+    if (!cur || b > j || e < i) return 0;
+    if (i <= b && e <= j) return t[cur].val;
     push(cur, b, e);
     int mid = b + e >> 1;
     return combine(query(lc, b, mid, i, j), query(rc, mid + 1, e, i, j));
   }
   // Non-propagating query
   ll query(int cur, int b, int e, int i, int j, ll add = 0){
-    if(!cur || b > j || e < i) return 0;
-    if(i <= b && e <= j) return t[cur].val + (ll)(e - b + 1) * add;
+    if (!cur || b > j || e < i) return 0;
+    if (i <= b && e <= j) return t[cur].val + (ll)(e - b + 1) * add;
     int mid = (b + e) >> 1;
     add += t[cur].lazy;
     return combine(query(lc, b, mid, i, j, add), query(rc, mid + 1, e, i, j, add));
   }
 #undef lc
-#undef rc 
+#undef rc
 };

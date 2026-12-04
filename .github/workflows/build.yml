@@ -38,7 +38,7 @@ jobs:
                   if ext in {".cpp", ".h", ".hpp"}:
                       subprocess.run([
                           "clang-format", "-i",
-                          "-style={BasedOnStyle: Google, IndentWidth: 2, TabWidth: 2, UseTab: Never, ColumnLimit: 0, AllowShortFunctionsOnASingleLine: All, AllowShortIfStatementsOnASingleLine: Always, AllowShortLoopsOnASingleLine: true}",
+                          "-style=file",
                           path
                       ], check=False)
 

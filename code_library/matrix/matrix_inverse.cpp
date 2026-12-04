@@ -1,18 +1,27 @@
-bool Inv(Mat a, Mat &ans){
+bool Inv(Mat a, Mat& ans){
   assert(a.n == a.m);
   int n = a.n;
   vector<int> col(n);
-  Mat tmp(n, n); tmp.make_unit();
+  Mat tmp(n, n);
+  tmp.make_unit();
   for (int i = 0; i < n; i++) col[i] = i;
   for (int i = 0; i < n; i++){
     int r = i, c = i;
     for (int j = i; j < n; j++)
       for (int k = i; k < n; k++)
-        if (a.a[j][k]){ r = j; c = k; goto found; }
+        if (a.a[j][k]){
+          r = j;
+          c = k;
+          goto found;
+        }
     return false;
-    found:
-    a.a[i].swap(a.a[r]); tmp.a[i].swap(tmp.a[r]);
-    for (int j = 0; j < n; j++){ swap(a.a[j][i], a.a[j][c]); swap(tmp.a[j][i], tmp.a[j][c]); }
+  found:
+    a.a[i].swap(a.a[r]);
+    tmp.a[i].swap(tmp.a[r]);
+    for (int j = 0; j < n; j++){
+      swap(a.a[j][i], a.a[j][c]);
+      swap(tmp.a[j][i], tmp.a[j][c]);
+    }
     swap(col[i], col[c]);
     int v = power(a.a[i][i], mod - 2);
     for (int j = i + 1; j < n; j++){

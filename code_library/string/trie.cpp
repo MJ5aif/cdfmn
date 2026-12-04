@@ -1,4 +1,4 @@
-#define MAXN 4000005 // > total length of all strings combined
+#define MAXN 4000005  // > total length of all strings combined
 int trie[MAXN][26], tsz[MAXN], nodes = 0;
 bool end[MAXN];
 void insert(const string& s, char fst = 'a'){

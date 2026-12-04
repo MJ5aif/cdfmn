@@ -21,5 +21,5 @@ int a[N];
 ll powerTower(ll l, ll r, ll m){
   if (l == r) return MOD(a[l], m);
   if (m == 1) return 1;
-  return power(a[l], powerTower(l + 1, r, phi(m)), m); 
+  return power(a[l], powerTower(l + 1, r, phi(m)), m);
 }

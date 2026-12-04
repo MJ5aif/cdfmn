@@ -3,18 +3,24 @@ struct XorBasis {
   vector<int64_t> basis;
   int64_t N = 0, tmp = 0;
   void add(int64_t x){
-    N++; tmp |= x;
+    N++;
+    tmp |= x;
     for (auto& i : basis) x = min(x, x ^ i);
     if (!x) return;
-    for (auto& i : basis) if ((i ^ x) < i) i ^= x;
+    for (auto& i : basis)
+      if ((i ^ x) < i) i ^= x;
     basis.push_back(x);
     sort(basis.begin(), basis.end());
   }
   int64_t size(){ return basis.size(); }
-  void clear(){ N = 0; tmp = 0; basis.clear(); }
+  void clear(){
+    N = 0;
+    tmp = 0;
+    basis.clear();
+  }
   bool minxor(int64_t x){
     for (auto& i : basis) x = min(x, x ^ i);  // for maxxor, return max
-    return !x;  // for possible(x), return x;
+    return !x;                                // for possible(x), return x;
   }
   int64_t cntxor(int64_t x){
     if (!possible(x)) return 0;
@@ -26,7 +32,8 @@ struct XorBasis {
     if (k > (1LL << sz)) return -1;
     k--;
     int64_t ans = 0;
-    for (int64_t i = 0; i < sz; i++) if (k >> i & 1) ans ^= basis[i];
+    for (int64_t i = 0; i < sz; i++)
+      if (k >> i & 1) ans ^= basis[i];
     return ans;
   }
 };

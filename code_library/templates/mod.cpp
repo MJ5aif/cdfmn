@@ -10,7 +10,8 @@ struct modint {
   modint operator-() const { return modint(0) - *this; }
   friend modint power(modint a, long long b){
     modint res = 1;
-    for (; b; b >>= 1, a *= a) if (b & 1) res *= a;
+    for (; b; b >>= 1, a *= a)
+      if (b & 1) res *= a;
     return res;
   }
   modint inv() const { return assert(v), power(*this, P - 2); }

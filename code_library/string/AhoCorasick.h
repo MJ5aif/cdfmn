@@ -4,7 +4,8 @@
     findAll(): Returns all pattern IDs grouped by starting position.
 */
 struct AhoCorasick {
-  enum {alpha = 26, first = 'A'}; // change this!
+  enum { alpha = 26,
+         first = 'A' };  // change this!
   struct Node {
     int back, next[alpha], start = -1, end = -1, nmatches = 0;
     Node(int v){ memset(next, v, sizeof(next)); }
@@ -16,8 +17,11 @@ struct AhoCorasick {
     int n = 0;
     for (char c : s){
       int& m = N[n].next[c - first];
-      if (m == -1){ n = m = N.size(); N.emplace_back(-1); }
-      else n = m;
+      if (m == -1){
+        n = m = N.size();
+        N.emplace_back(-1);
+      } else
+        n = m;
     }
     if (N[n].end == -1) N[n].start = j;
     backp.push_back(N[n].end);
@@ -45,7 +49,7 @@ struct AhoCorasick {
   }
   vector<int> find(string word){
     int n = 0;
-    vector<int> res; // ll count = 0;
+    vector<int> res;  // ll count = 0;
     for (char c : word){
       n = N[n].next[c - first];
       res.push_back(N[n].end);

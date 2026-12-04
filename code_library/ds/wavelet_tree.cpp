@@ -3,13 +3,16 @@ struct wavelet_tree {
   wavelet_tree *l = nullptr, *r = nullptr;
   vector<int> b, c;
   wavelet_tree() : lo(0), hi(0){}
-  void init(int *from, int *to, int x, int y){
-    lo = x; hi = y;
+  void init(int* from, int* to, int x, int y){
+    lo = x;
+    hi = y;
     if (from >= to) return;
     int mid = lo + (hi - lo) / 2;
     auto f = [mid](int val){ return val <= mid; };
-    b.reserve(to - from + 1); c.reserve(to - from + 1);
-    b.push_back(0); c.push_back(0);
+    b.reserve(to - from + 1);
+    c.reserve(to - from + 1);
+    b.push_back(0);
+    c.push_back(0);
     for (auto it = from; it != to; ++it){
       b.push_back(b.back() + f(*it));
       c.push_back(c.back() + *it);
@@ -45,5 +48,8 @@ struct wavelet_tree {
     int lb = b[l - 1], rb = b[r];
     return l->sum(lb + 1, rb, k) + r->sum(l - lb, r - rb, k);
   }
-  ~wavelet_tree(){ delete l; delete r; }
+  ~wavelet_tree(){
+    delete l;
+    delete r;
+  }
 };

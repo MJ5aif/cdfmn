@@ -12,11 +12,11 @@ vector<int> d[N];
 int mul[N];
 // Inserts (k=1) or removes (k=-1) x by updating divisor frequencies.
 void add(int x, int k){
-  for (auto y: d[x]) mul[y] += k;
+  for (auto y : d[x]) mul[y] += k;
 }
 // Returns the count of active set elements coprime to x.
 int query(int x){
   int ans = 0;
-  for (auto y: d[x]) ans += mul[y] * mob[y];
+  for (auto y : d[x]) ans += mul[y] * mob[y];
   return ans;
 }
