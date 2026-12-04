@@ -1,4 +1,4 @@
-\usepackage[hmargin=0.4cm, vmargin={1cm, 0.4cm}]{geometry}
+\usepackage[hmargin=0.4cm, vmargin={0.8cm, 0.4cm}]{geometry}
 \usepackage{multicol}
 \usepackage{titlesec}
 \usepackage{tocloft}
@@ -81,17 +81,18 @@
   numberstyle=\scriptsize\color{linenum},
   stepnumber=1,
   numbersep=7pt,
-  xleftmargin=1.8em,
+  xleftmargin=2.2em,
   xrightmargin=4pt,
-  framexleftmargin=1.8em,
+  framexleftmargin=2.2em,
   framesep=2pt,
   frame=single,
   rulecolor=\color{framecolor},
   keepspaces=true,
   columns=fullflexible,
   breaklines=true,
-  aboveskip=2pt,
-  belowskip=2pt,
+  breakindent=0pt,
+  aboveskip=1pt,
+  belowskip=1pt,
   showstringspaces=false,
   % Apply operator replacements only in code, preserving comment delimiters.
   literate=*{*}{{\color{operator}\char42}}1
@@ -111,7 +112,7 @@
 
 % Set column dividers & prevent multicols from stretching vertical gaps
 \setlength{\columnseprule}{0.2pt}
-\setlength{\columnsep}{15pt}
+\setlength{\columnsep}{6pt}
 \raggedcolumns
 
 % Compact TOC
@@ -148,8 +149,8 @@
 
 \titlespacing*{\chapter}
  {0pt}
- {6pt}
- {3pt}
+ {4pt}
+ {2pt}
 
 % --- Section style ---
 \titleformat{\section}[block]
@@ -161,8 +162,8 @@
 
 \titlespacing*{\section}
  {0pt}
- {4pt}
- {2pt}
+ {3pt}
+ {1pt}
 
 % --- Subsection style ---
 \titleformat{\subsection}[block]
@@ -193,7 +194,7 @@
 \renewcommand{\footrulewidth}{0pt}
 \fancyheadoffset{0pt}
 \fancyfootoffset{0pt}
-\setlength\headsep{5pt}
+\setlength\headsep{0pt}
 \setlength{\headheight}{30pt}
 
 \fancypagestyle{plain}{%
@@ -242,7 +243,7 @@
         \indent\texttt{\footnotesize\detokenize{#5}}\par
       }%
     \end{minipage}%
-    \par\vspace{4pt}%
+    \par\vspace{2pt}%
   }%
   \lstinputlisting{../code_library/#2}%
 }
