@@ -1,65 +1,66 @@
-const int32_t Log = 32;
+const int32_t Log = 30; 
+ 
 struct BitTrie {
-  int32_t cur;
-  vector<array<int32_t, 2>> nxt;
-  vector<array<int32_t, 2>> cnt;
-  BitTrie(int32_t n = 0){
-    cur = 1;
-    nxt.reserve((n + 5) * Log);
-    cnt.reserve((n + 5) * Log);
-    nxt.push_back({-1, -1});
-    cnt.push_back({0, 0});
-  }
-  void insert(int64_t x){
-    int32_t node = 0;
-    for (int32_t i = Log - 1; i >= 0; i--){
-      int32_t bt = (x >> i) & 1;
-      if (nxt[node][bt] == -1){
-        nxt[node][bt] = cur++;
-        nxt.push_back({-1, -1});
-        cnt.push_back({0, 0});
+   vector<array<int32_t, 3>> t; // t[node][2] -> cnt
+ 
+   BitTrie(int32_t n = 0) {
+      t.reserve((size_t)n * Log + 2);
+      t.push_back({0, 0, 0}); 
+      t.push_back({0, 0, 0}); 
+   }
+ 
+   void insert(int32_t x) {
+      int32_t node = 1;
+      for (int32_t i = Log - 1; i >= 0; i--) {
+         int32_t b = (x >> i) & 1;
+         if (!t[node][b]) {
+            t[node][b] = t.size();
+            t.push_back({0, 0, 0});
+         }
+         node = t[node][b];
+         t[node][2]++;
       }
-      cnt[node][bt]++;
-      node = nxt[node][bt];
-    }
-  }
-  void erase(int64_t x){
-    int32_t node = 0;
-    for (int32_t i = Log - 1; i >= 0; i--){
-      int32_t bt = (x >> i) & 1;
-      if (nxt[node][bt] == -1 || cnt[node][bt] == 0) return;
-      cnt[node][bt]--;
-      node = nxt[node][bt];
-    }
-  }
-  int64_t maxxor(int64_t x){
-    int32_t node = 0;
-    int64_t res = 0;
-    for (int32_t i = Log - 1; i >= 0; i--){
-      int32_t bt = ((x >> i) & 1) ^ 1;
-      if (nxt[node][bt] != -1 && cnt[node][bt] > 0){
-        res |= (1LL << i);
-        node = nxt[node][bt];
-      } else if (nxt[node][bt ^ 1] != -1 && cnt[node][bt ^ 1] > 0){
-        node = nxt[node][bt ^ 1];
-      } else
-        break;
-    }
-    return res;
-  }
-  int64_t minxor(int64_t x){
-    int32_t node = 0;
-    int64_t res = 0;
-    for (int32_t i = Log - 1; i >= 0; i--){
-      int32_t bt = (x >> i) & 1;
-      if (nxt[node][bt] != -1 && cnt[node][bt] > 0){
-        node = nxt[node][bt];
-      } else if (nxt[node][bt ^ 1] != -1 && cnt[node][bt ^ 1] > 0){
-        res |= (1LL << i);
-        node = nxt[node][bt ^ 1];
-      } else
-        break;
-    }
-    return res;
-  }
+   }
+ 
+   void erase(int32_t x) {
+      int32_t node = 1;
+      for (int32_t i = Log - 1; i >= 0; i--) {
+         node = t[node][(x >> i) & 1];
+         t[node][2]--;
+      }
+   }
+ 
+   int32_t maxxor(int32_t x) {
+      int32_t node = 1, res = 0;
+      for (int32_t i = Log - 1; i >= 0; i--) {
+         int32_t b = ((x >> i) & 1) ^ 1;
+         int32_t c = t[node][b];
+         if (c && t[c][2]) { res |= 1 << i; node = c; }
+         else node = t[node][b ^ 1];
+      }
+      return res;
+   }
+ 
+   int32_t minxor(int32_t x) {
+      int32_t node = 1, res = 0;
+      for (int32_t i = Log - 1; i >= 0; i--) {
+         int32_t b = (x >> i) & 1;
+         int32_t c = t[node][b];
+         if (c && t[c][2]) node = c;
+         else { res |= 1 << i; node = t[node][b ^ 1]; }
+      }
+      return res;
+   }
+ 
+   int64_t countGE(int32_t x, int32_t k) {
+      int32_t node = 1;
+      int64_t res = 0;
+      for (int32_t i = Log - 1; i >= 0; i--) {
+         int32_t xb = (x >> i) & 1, kb = (k >> i) & 1;
+         if (!kb) res += t[t[node][xb ^ 1]][2];
+         node = t[node][xb ^ kb];
+         if (!node || !t[node][2]) return res;
+      }
+      return res + t[node][2]; 
+   }
 };
