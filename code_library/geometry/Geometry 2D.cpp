@@ -33,6 +33,7 @@ inline double dist2(PT a, PT b){ return dot(a - b, a - b); }
 inline double dist(PT a, PT b){ return sqrt(dot(a - b, a - b)); }
 inline double cross(PT a, PT b){ return a.x * b.y - a.y * b.x; }
 inline double cross2(PT a, PT b, PT c){ return cross(b - a, c - a); }
+// orientation -> +1 -> counterclockwise, 0 -> collinear, -1 -> clockwise
 inline int orientation(PT a, PT b, PT c){ return sign(cross(b - a, c - a)); }
 PT perp(PT a){ return PT(-a.y, a.x); }
 PT rotateccw90(PT a){ return PT(-a.y, a.x); }
